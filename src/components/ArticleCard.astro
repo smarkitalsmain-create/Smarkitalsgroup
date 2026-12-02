@@ -1,0 +1,14 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Arrow from './Arrow.astro';
+interface Props { entry: CollectionEntry<'insights'>; i?: number }
+const { entry, i = 0 } = Astro.props;
+const d = entry.data;
+const date = d.published.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<article class="card card--link reveal" style={`--i:${i}`}>
+  <p class="card__kicker"><span class="tag tag--plain">{d.type}</span> <time datetime={d.published.toISOString().slice(0, 10)} style="margin-left:.5rem">{date}</time></p>
+  <h3 class="h3"><a class="card__cover" href={`/insights/${entry.id}/`}>{d.title}</a></h3>
+  <p class="muted">{d.description}</p>
+  <div class="card__foot"><span class="link" aria-hidden="true">Read the {d.type.toLowerCase()} <Arrow /></span></div>
+</article>

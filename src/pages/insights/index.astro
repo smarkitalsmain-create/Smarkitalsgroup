@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Insights', href: '/insights/' }];
+const all = (await getCollection('insights', (a) => a.data.status === 'published')).sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const types = ['All', ...Array.from(new Set(all.map((a) => a.data.type)))];
+---
+<BaseLayout
+  title="Insights | Guides & Checklists for Growing Businesses | Smarkitals Group"
+  description="Practical guides, checklists and articles on cash flow, month-end close, ERP readiness, e-commerce profitability and running a growing organisation."
+  breadcrumbs={crumbs}
+>
+  <PageHero crumbs={crumbs} eyebrow="Insights" title="Practical guides for running a growing organisation." lede="Checklists and how-to guides drawn from the questions founders and finance teams ask us most. Use them as they are, or ask us to help put them into practice." />
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filter insights by type" data-filters hidden>
+        {types.map((t, i) => <button type="button" class="filter" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={t}>{t}</button>)}
+      </div>
+      <p class="sr-only" aria-live="polite" data-filter-status></p>
+      <div class="grid-3" data-list>
+        {all.map((a, i) => <div data-type={a.data.type} class="filter-item"><ArticleCard entry={a} i={i % 3} /></div>)}
+      </div>
+    </div>
+  </section>
+  <InquiryCTA />
+</BaseLayout>
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); }
+  .filters[hidden] { display: none; }
+  .filter { min-height: 44px; padding: 0.5rem 1.1rem; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--paper); cursor: pointer; font-weight: 550; transition: background-color var(--dur-2), color var(--dur-2), border-color var(--dur-2); }
+  .filter:hover { border-color: var(--ink); }
+  .filter[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .filter-item { display: grid; transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+  .filter-item.is-hiding { opacity: 0; transform: scale(0.98); }
+  .filter-item > :global(.card) { height: 100%; }
+</style>
+<script>
+  const wrap = document.querySelector<HTMLElement>('[data-filters]');
+  if (wrap) {
+    wrap.hidden = false;
+    const btns = Array.from(wrap.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.filter-item'));
+    const status = document.querySelector<HTMLElement>('[data-filter-status]')!;
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const f = b.dataset.filter!;
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      let n = 0;
+      items.forEach((it) => {
+        const show = f === 'All' || it.dataset.type === f;
+        if (show) n++;
+        if (show) { it.hidden = false; requestAnimationFrame(() => it.classList.remove('is-hiding')); }
+        else { it.classList.add('is-hiding'); window.setTimeout(() => { if (it.classList.contains('is-hiding')) it.hidden = true; }, 200); }
+      });
+      status.textContent = `Showing ${n} ${f === 'All' ? 'items' : f.toLowerCase() + (n === 1 ? '' : 's')}.`;
+    }));
+  }
+</script>

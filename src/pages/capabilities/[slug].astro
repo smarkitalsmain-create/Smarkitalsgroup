@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Arrow from '../../components/Arrow.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import EngagementSteps from '../../components/EngagementSteps.astro';
+import Deliverables from '../../components/Deliverables.astro';
+import FAQ from '../../components/FAQ.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import CapabilityCard from '../../components/CapabilityCard.astro';
+import SolutionCard from '../../components/SolutionCard.astro';
+import { publishedCapabilities, getCapability } from '../../content/capabilities';
+import { getSolution } from '../../content/solutions';
+import { products } from '../../content/drafts';
+import { entities } from '../../content/site';
+import { serviceLd, faqLd, withBrand } from '../../lib/seo';
+import type { Capability } from '../../content/types';
+
+export function getStaticPaths() {
+  return publishedCapabilities.map((cap) => ({ params: { slug: cap.slug }, props: { cap } }));
+}
+const { cap } = Astro.props as { cap: Capability };
+const e = entities[cap.entity];
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Capabilities', href: '/capabilities/' },
+  { name: cap.title, href: `/capabilities/${cap.slug}/` },
+];
+const related = cap.related.map(getCapability).filter((c): c is Capability => !!c && c.status === 'published');
+const sols = cap.solutions.map(getSolution).filter((s) => s && s.status === 'published');
+const liveProducts = cap.slug === 'saas-software-products' ? products.filter((p) => p.status === 'published') : [];
+const ld = [serviceLd({ name: cap.title, description: cap.metaDescription, path: `/capabilities/${cap.slug}/`, provider: cap.entity })];
+if (cap.faqs.length) ld.push(faqLd(cap.faqs) as any);
+---
+<BaseLayout title={withBrand(cap.metaTitle)} description={cap.metaDescription} breadcrumbs={crumbs} jsonLd={ld}>
+  <div class={`t-${cap.entity}`}>
+    <PageHero crumbs={crumbs} eyebrow={`Capability ${String(cap.number).padStart(2, '0')}`} title={cap.title} lede={cap.intro}>
+      <div class="page-hero__meta">
+        <span class="small muted">Lead delivery entity</span>
+        <a class={`tag tag--${cap.entity}`} href={e.profilePath} style="text-decoration:none">{e.legalName}</a>
+      </div>
+      <div class="btn-row mt-4">
+        <a class="btn btn--teal" href={`/contact/?interest=${cap.slug}`}>Inquire about {cap.title} <Arrow /></a>
+        <a class="link" href="#what-we-do">What we do <Arrow /></a>
+      </div>
+    </PageHero>
+
+    {cap.qualifiedNote && (
+      <div class="wrap"><div class="notice" role="note"><p class="small"><strong>Qualified professionals.</strong> {cap.qualifiedNote}</p></div></div>
+    )}
+
+    <section class="section" aria-labelledby="who-h">
+      <div class="wrap split split--even">
+        <div class="stack">
+          <h2 class="h2" id="who-h">Who typically needs this</h2>
+          <ul class="ticks">{cap.audience.map((a) => <li>{a}</li>)}</ul>
+        </div>
+        <div class="panel panel--soft stack">
+          <h3 class="h3">What usually triggers the conversation</h3>
+          <ul class="dashes">{cap.triggers.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--paper" id="what-we-do" aria-labelledby="work-h">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="h2" id="work-h">What {e.shortName} will do</h2>
+        </div>
+        <div class="grid-3">
+          {cap.work.map((w, i) => (
+            <div class="work reveal" style={`--i:${i % 3}`}>
+              <h3 class="h3">{w.title}</h3>
+              <p class="muted">{w.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {liveProducts.length > 0 && (
+      <section class="section" aria-labelledby="prod-h">
+        <div class="wrap">
+          <h2 class="h2" id="prod-h">Products available today</h2>
+          <div class="grid-2 mt-6">
+            {liveProducts.map((p) => (
+              <article class="panel stack">
+                <span class="tag tag--technologies">{p.category}</span>
+                <h3 class="h2">{p.name}</h3>
+                <p class="muted">{p.description}</p>
+                <ul class="ticks">{p.features.filter((f) => f.status === 'available').map((f) => <li>{f.name}</li>)}</ul>
+                <a class="link" href={`/contact/?interest=${cap.slug}`}>Request a walkthrough <Arrow /></a>
+              </article>
+            ))}
+            <div class="panel panel--soft stack">
+              <h3 class="h3">More products in development</h3>
+              <p class="muted">Further products are added here as their availability is confirmed. If you have a specific requirement, tell us what you need and we will tell you what is available now.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="section" aria-label="Deliverables">
+      <div class="wrap"><Deliverables items={cap.deliverables} intro="Examples of the documents, models and tools clients typically receive. The exact set is agreed in the engagement scope." /></div>
+    </section>
+
+    <section class="section section--ivory2" aria-label="Engagement">
+      <div class="wrap"><EngagementSteps steps={cap.steps} /></div>
+    </section>
+
+    <section class="section" aria-labelledby="lead-h">
+      <div class="wrap split">
+        <div class="stack">
+          <p class="eyebrow">Delivery</p>
+          <h2 class="h2" id="lead-h">Led by {e.legalName}</h2>
+        </div>
+        <div class="stack">
+          <p class="lede">{e.summary}</p>
+          <p class="muted">Your engagement letter, invoices and delivery team come from {e.legalName}. Where the work needs the other business, it joins under its own scope so responsibilities stay clear.</p>
+          <div class="btn-row">
+            <a class="btn btn--ghost" href={e.profilePath}>About {e.shortName} <Arrow /></a>
+            <ExtLink class="link" href={e.website} dest={e.id}>Visit {e.websiteLabel}</ExtLink>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {cap.callout && (
+      <section class="section--tight">
+        <div class="wrap">
+          <div class="notice notice--foundation stack">
+            <h2 class="h3">{cap.callout.title}</h2>
+            <p>{cap.callout.text}</p>
+            <div class="btn-row">
+              <a class="link" style="color:var(--mmf-magenta)" href={cap.callout.href}>{cap.callout.label} <Arrow /></a>
+              <ExtLink class="link" href={entities.foundation.website} dest="foundation">Visit Mel Milap Foundation</ExtLink>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {sols.length > 0 && (
+      <section class="section section--paper" aria-labelledby="sol-h">
+        <div class="wrap">
+          <h2 class="h2" id="sol-h">Solutions that use this capability</h2>
+          <div class="grid-3 mt-6">{sols.map((s, i) => <SolutionCard sol={s!} i={i} />)}</div>
+        </div>
+      </section>
+    )}
+
+    <section class="section" aria-labelledby="rel-h">
+      <div class="wrap">
+        <h2 class="h2" id="rel-h">Related capabilities</h2>
+        <div class="grid-3 mt-6">{related.map((c, i) => <CapabilityCard cap={c} showEntity compact i={i} />)}</div>
+      </div>
+    </section>
+
+    {cap.faqs.length > 0 && <section class="section section--paper"><div class="wrap-narrow"><FAQ faqs={cap.faqs} /></div></section>}
+
+    <InquiryCTA title={`Talk to us about ${cap.title.toLowerCase()}`} interest={cap.slug} entity={cap.entity} label={`Inquire about ${cap.title}`} />
+  </div>
+</BaseLayout>
+<style>
+  .work { padding-top: var(--space-5); border-top: 2px solid var(--accent); display: grid; gap: var(--space-2); align-content: start; }
+</style>

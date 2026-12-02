@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Arrow from '../../components/Arrow.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import { entities } from '../../content/site';
+import LeaderProfile from '../../components/LeaderProfile.astro';
+import { visibleLeaders, leadershipLive } from '../../content/leadership';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'About', href: '/about/' }];
+const preview = visibleLeaders.filter((l) => l.status === 'published' || l.placement !== 'emeritus').slice(0, 4);
+const principles = [
+  { t: 'Start from how the business runs', d: 'We look at cash, margins, processes and people before recommending a report, a hire or a system.' },
+  { t: 'Leave behind something usable', d: 'Every engagement produces working tools — a forecast, a control matrix, a roadmap, an SOP — that your team can run after we step back.' },
+  { t: 'Be clear about who is accountable', d: 'Each piece of work has one lead company and named owners. Where a qualified professional is required, we say so.' },
+  { t: 'Use technology when it helps', d: 'Systems follow agreed processes, not the other way round. Sometimes the right answer is a better spreadsheet and a weekly review.' },
+];
+---
+<BaseLayout
+  title="About Smarkitals Group | How Our Businesses Work Together"
+  description="Smarkitals Group is an umbrella brand for Smarkitals Strategist LLP and Smarkitals Technologies India Pvt. Ltd., with Mel Milap Foundation as its social impact initiative."
+  breadcrumbs={crumbs}
+  orgGraph
+>
+  <PageHero crumbs={crumbs} eyebrow="About the group"
+    title="Built for organisations that are growing faster than their systems."
+    lede="Smarkitals Group is an umbrella brand that brings together business advisory, managed operations and technology — so founders and leadership teams can improve how they run without coordinating a dozen separate advisers." />
+
+  <section class="section section--paper" aria-labelledby="story-h">
+    <div class="wrap split">
+      <div class="stack"><p class="eyebrow">Our story</p><h2 class="h2" id="story-h">Why one group</h2></div>
+      <div class="prose">
+        <p>Growing organisations rarely have a single problem. A margin issue turns out to be a costing problem, which turns out to be a process problem, which needs a system to stay fixed. Founders end up briefing an accountant, a consultant, an HR adviser and a software vendor separately — and joining the dots themselves.</p>
+        <p>Smarkitals Group brings those disciplines together. <strong>Smarkitals Strategist LLP</strong> works on finance, tax structuring, strategy, sales, people, operations, risk, family office records and nonprofit management, in advisory or managed form. <strong>Smarkitals Technologies India Pvt. Ltd.</strong> builds software products and delivers technology projects, from assessments and ERP implementations to digital products.</p>
+        <p>Alongside its commercial work, the group’s social impact initiative, <strong>Mel Milap Foundation</strong>, works in education, meals and nutrition, and animal welfare as a separately governed nonprofit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">How the group is organised</p><h2 class="h2" id="how-h">One brand, three distinct organisations</h2></div>
+      <div class="grid-3">
+        {(['strategist', 'technologies', 'foundation'] as const).map((id, i) => {
+          const e = entities[id];
+          return (
+            <article class={`org reveal t-${id}`} style={`--i:${i}`}>
+              <span class={`tag tag--${id}`}>{id === 'foundation' ? 'Nonprofit' : 'Commercial'}</span>
+              <h3 class="h3">{e.legalName}</h3>
+              <p class="muted">{e.summary}</p>
+              <div class="org__links">
+                <a class="link" href={e.profilePath}>Group profile <Arrow /></a>
+                <ExtLink class="link" href={e.website} dest={id}>{e.websiteLabel}</ExtLink>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <p class="small muted mt-6 measure">Smarkitals Group is used as an umbrella brand. Each commercial business contracts and invoices in its own name. Mel Milap Foundation is governed separately and does not provide commercial services.</p>
+    </div>
+  </section>
+
+  <section class="section section--ink" aria-labelledby="pr-h">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">How we work</p><h2 class="h2" id="pr-h">Four working principles</h2></div>
+      <ol class="principles">
+        {principles.map((p, i) => (
+          <li class="reveal" style={`--i:${i}`}>
+            <span class="principles__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="h3">{p.t}</h3>
+            <p>{p.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {leadershipLive && (
+    <section class="section section--paper" aria-labelledby="lead-h">
+      <div class="wrap">
+        <div class="section-head section-head--row">
+          <div class="stack">
+            <p class="eyebrow">Leadership</p>
+            <h2 class="h2" id="lead-h">The people leading the group</h2>
+            <p class="muted measure">Leadership across Smarkitals Group, its two businesses and Mel Milap Foundation.</p>
+          </div>
+          <a class="btn btn--ghost" href="/leadership/">Meet our leadership <Arrow /></a>
+        </div>
+        <div class="grid-4">
+          {preview.map((l, i) => <LeaderProfile leader={l} variant="reference" entity={l.placement === 'entity' ? l.section : 'group'} i={i} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="next-h">
+    <div class="wrap grid-3">
+      <h2 class="sr-only" id="next-h">Explore further</h2>
+      <a class="card card--link" href="/companies/" style="text-decoration:none"><p class="card__kicker">Companies</p><p class="h3">Strategist and Technologies side by side</p><span class="link card__foot">Our companies <Arrow /></span></a>
+      <a class="card card--link" href="/capabilities/" style="text-decoration:none"><p class="card__kicker">Capabilities</p><p class="h3">The full catalogue of 12 domains</p><span class="link card__foot">All capabilities <Arrow /></span></a>
+      <a class="card card--link" href="/impact/mel-milap-foundation/" style="text-decoration:none"><p class="card__kicker">Impact</p><p class="h3">Mel Milap Foundation</p><span class="link card__foot">Social impact <Arrow /></span></a>
+    </div>
+  </section>
+
+  <InquiryCTA />
+</BaseLayout>
+<style>
+  .org { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-6); background: var(--paper); border-radius: var(--radius-lg); border: 1px solid var(--line); border-top: 5px solid var(--accent); }
+  .org .tag { justify-self: start; }
+  .org__links { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-2); }
+  .principles { list-style: none; display: grid; gap: var(--space-6); }
+  @media (min-width: 900px) { .principles { grid-template-columns: repeat(4, 1fr); } }
+  .principles li { display: grid; gap: var(--space-3); align-content: start; padding-top: var(--space-5); border-top: 1px solid rgba(247, 243, 236, 0.2); }
+  .principles p { color: #c6cdd8; }
+  .principles__n { font-family: var(--font-serif); font-size: 1.8rem; color: #8fd3cb; line-height: 1; }
+</style>

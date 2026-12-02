@@ -1,0 +1,213 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Arrow from '../components/Arrow.astro';
+import ExtLink from '../components/ExtLink.astro';
+import MmfLogo from '../components/MmfLogo.astro';
+import HeroArt from '../components/HeroArt.astro';
+import CapabilityFinder from '../components/CapabilityFinder.astro';
+import EntityProfile from '../components/EntityProfile.astro';
+import SolutionCard from '../components/SolutionCard.astro';
+import InquiryCTA from '../components/InquiryCTA.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { entities, foundationLinks } from '../content/site';
+import { homepageSolutions } from '../content/solutions';
+import { publishedIndustries } from '../content/industries';
+import { programmes } from '../content/foundation';
+import { publishedCapabilities } from '../content/capabilities';
+
+const articles = (await getCollection('insights', (a) => a.data.status === 'published'))
+  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.published.getTime() - a.data.published.getTime())
+  .slice(0, 3);
+---
+<BaseLayout
+  title="Smarkitals Group | Business Advisory, Operations & Technology"
+  description="Explore Smarkitals Group’s business advisory, managed operations, SaaS and technology consulting services, and learn about Mel Milap Foundation."
+  canonical="/"
+  orgGraph
+>
+  <!-- A. Hero -->
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow hero__l1">Smarkitals Group</p>
+        <h1 class="display hero__l2">Business advisory, operations <em>and</em> technology under one group.</h1>
+        <p class="lede hero__l3">We help founders and growing organisations improve how they run, launch new initiatives and build the systems they need for their next stage.</p>
+        <div class="btn-row hero__l4">
+          <a href="/contact/" class="btn btn--teal">Discuss your requirements <Arrow /></a>
+          <a href="/capabilities/" class="btn btn--ghost">Explore capabilities</a>
+        </div>
+        <dl class="hero__facts hero__l5">
+          <div><dt>{publishedCapabilities.length}</dt><dd>core capability domains</dd></div>
+          <div><dt>2</dt><dd>businesses, one plan</dd></div>
+          <div><dt>1</dt><dd>social impact initiative</dd></div>
+        </dl>
+      </div>
+      <div class="hero__art"><HeroArt /></div>
+    </div>
+  </section>
+
+  <!-- B. Capability finder -->
+  <section class="section section--paper" aria-labelledby="finder-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Find the right team</p>
+        <h2 class="h2" id="finder-h">What are you working on?</h2>
+        <p class="lede">Choose the closest starting point. We’ll show the capabilities involved, which business leads the work and where to go next.</p>
+      </div>
+      <CapabilityFinder />
+    </div>
+  </section>
+
+  <!-- C. Our businesses -->
+  <section class="section" aria-labelledby="biz-h">
+    <div class="wrap">
+      <div class="section-head section-head--row">
+        <div class="stack">
+          <p class="eyebrow">Our businesses</p>
+          <h2 class="h2" id="biz-h">Two companies, each accountable for its own work.</h2>
+        </div>
+        <a class="link" href="/companies/">How the companies work together <Arrow /></a>
+      </div>
+      <div class="grid-2">
+        <EntityProfile entity={entities.strategist} i={0} />
+        <EntityProfile entity={entities.technologies} i={1} />
+      </div>
+    </div>
+  </section>
+
+  <!-- D. Featured solutions -->
+  <section class="section section--ivory2" aria-labelledby="sol-h">
+    <div class="wrap">
+      <div class="section-head section-head--row">
+        <div class="stack">
+          <p class="eyebrow">Featured solutions</p>
+          <h2 class="h2" id="sol-h">Engagements built around the outcome you need.</h2>
+        </div>
+        <a class="link" href="/solutions/">All solutions <Arrow /></a>
+      </div>
+      <div class="grid-4">
+        {homepageSolutions.map((s, i) => <SolutionCard sol={s} blurb={s.homepage!.blurb} i={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- E. Industries -->
+  <section class="section" aria-labelledby="ind-h">
+    <div class="wrap">
+      <div class="section-head section-head--row">
+        <div class="stack">
+          <p class="eyebrow">Industries</p>
+          <h2 class="h2" id="ind-h">We start with the problem your sector actually has.</h2>
+        </div>
+        <a class="link" href="/industries/">Industry overview <Arrow /></a>
+      </div>
+      <ul class="ind-list">
+        {publishedIndustries.map((ind, i) => (
+          <li class="reveal" style={`--i:${i}`}>
+            <a href={`/industries/${ind.slug}/`}>
+              <span class="ind-list__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="ind-list__t">{ind.title}</span>
+              <span class="ind-list__p">{ind.homeProblem}</span>
+              <span class="ind-list__a" aria-hidden="true"><Arrow /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- F. Social impact -->
+  <section class="impact" aria-labelledby="impact-h">
+    <div class="wrap impact__grid">
+      <div class="stack-lg">
+        <p class="eyebrow" style="color:var(--mmf-magenta)">Social impact</p>
+        <h2 id="impact-h"><MmfLogo variant="horizontal" height={96} alt="Mel Milap Foundation — A Smarkitals Group Initiative" /></h2>
+        <p class="lede" style="color:var(--ink-2)">Mel Milap Foundation is a social impact initiative of Smarkitals Group and a separately governed nonprofit, working where steady, practical help changes everyday life.</p>
+        <div class="btn-row">
+          <a href="/impact/mel-milap-foundation/" class="btn btn--mmf">Explore our social impact <Arrow /></a>
+          <ExtLink href={foundationLinks.home} class="btn btn--ghost" dest="foundation">Visit Mel Milap Foundation</ExtLink>
+        </div>
+      </div>
+      <ul class="impact__areas">
+        {programmes.map((p, i) => (
+          <li class="reveal" style={`--i:${i}`}>
+            <span class="impact__n" aria-hidden="true">{['I', 'II', 'III'][i]}</span>
+            <div>
+              <h3 class="h3">{p.title}</h3>
+              <p class="muted small">{p.need.split('. ')[0].replace(/\.$/, '')}.</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- G. Insights -->
+  <section class="section section--paper" aria-labelledby="ins-h">
+    <div class="wrap">
+      <div class="section-head section-head--row">
+        <div class="stack">
+          <p class="eyebrow">Insights</p>
+          <h2 class="h2" id="ins-h">Practical guides and checklists.</h2>
+        </div>
+        <a class="link" href="/insights/">All insights <Arrow /></a>
+      </div>
+      <div class="grid-3">
+        {articles.map((a, i) => <ArticleCard entry={a} i={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <InquiryCTA />
+</BaseLayout>
+
+<style>
+  .hero { padding-block: var(--space-6) var(--space-8); overflow: hidden; }
+  .hero__grid { display: grid; gap: var(--space-7); align-items: center; }
+  @media (min-width: 1000px) { .hero__grid { grid-template-columns: 1.15fr 1fr; gap: var(--space-8); } .hero { padding-top: var(--space-7); } }
+  .hero__copy { display: grid; gap: var(--space-5); }
+  .hero__copy .display { max-width: 15ch; }
+  .hero__facts { display: flex; flex-wrap: wrap; gap: var(--space-6); margin: var(--space-4) 0 0; padding-top: var(--space-5); border-top: 1px solid var(--line); }
+  .hero__facts div { display: grid; gap: 0.1rem; }
+  .hero__facts dt { font-family: var(--font-serif); font-size: 2.2rem; line-height: 1; color: var(--teal); }
+  .hero__facts dd { margin: 0; font-size: 0.88rem; color: var(--slate); }
+  @media (max-width: 999px) { .hero__art { max-width: 460px; width: 100%; margin-inline: auto; } }
+
+  /* Layered entrance: content stays visible (transform only), art fades in */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__l1, .hero__l2, .hero__l3, .hero__l4, .hero__l5 { animation: hero-up 900ms var(--ease-out) both; }
+    .hero__l2 { animation-delay: 60ms; }
+    .hero__l3 { animation-delay: 140ms; }
+    .hero__l4 { animation-delay: 220ms; }
+    .hero__l5 { animation-delay: 300ms; }
+  }
+  @keyframes hero-up { from { transform: translateY(14px); } }
+
+  .ind-list { list-style: none; border-top: 1px solid var(--line); }
+  .ind-list li { border-bottom: 1px solid var(--line); }
+  .ind-list a {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 0.25rem var(--space-5); align-items: center; padding: var(--space-5) var(--space-2);
+    text-decoration: none; transition: background-color var(--dur-2), padding var(--dur-2) var(--ease-out);
+  }
+  .ind-list a:hover { background: var(--paper); padding-left: var(--space-4); }
+  .ind-list__n { font-family: var(--font-serif); color: var(--teal); font-size: 1.2rem; grid-row: span 2; }
+  .ind-list__t { font-weight: 600; font-size: var(--step-1); }
+  .ind-list__p { color: var(--slate); grid-column: 2; }
+  .ind-list__a { grid-row: 1 / span 2; grid-column: 3; color: var(--teal); }
+  @media (min-width: 900px) {
+    .ind-list a { grid-template-columns: 3rem 1fr 1.4fr auto; }
+    .ind-list__n, .ind-list__a { grid-row: auto; }
+    .ind-list__p { grid-column: auto; }
+    .ind-list__a { grid-column: auto; }
+  }
+
+  .impact { background: var(--mmf-cream); padding-block: var(--space-8); border-block: 1px solid rgba(30, 42, 120, 0.12); }
+  .impact__grid { display: grid; gap: var(--space-7); align-items: center; }
+  @media (min-width: 960px) { .impact__grid { grid-template-columns: 1fr 1fr; gap: var(--space-8); } }
+  .impact__areas { list-style: none; display: grid; gap: var(--space-3); }
+  .impact__areas li { display: grid; grid-template-columns: 3.2rem 1fr; gap: var(--space-4); padding: var(--space-5); background: rgba(255, 253, 249, 0.75); border-radius: var(--radius); border: 1px solid rgba(30, 42, 120, 0.14); }
+  .impact__n { font-family: var(--font-serif); font-size: 1.7rem; color: var(--mmf-magenta); line-height: 1; }
+  .impact__areas li:nth-child(2n) .impact__n { color: var(--mmf-indigo); }
+  #impact-h img { max-width: 100%; height: auto; }
+</style>

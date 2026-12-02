@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CapabilityCard from '../../components/CapabilityCard.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import { capabilitiesByEntity } from '../../content/capabilities';
+import { entities } from '../../content/site';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Capabilities', href: '/capabilities/' }];
+const groups = (['strategist', 'technologies'] as const).map((id) => ({ e: entities[id], caps: capabilitiesByEntity(id) }));
+---
+<BaseLayout
+  title="Capabilities | 12 Advisory, Operations & Technology Services | Smarkitals Group"
+  description="All 12 Smarkitals Group capabilities — finance, tax, strategy, sales, HR, operations, assurance, family office, NPO, SaaS, technology consulting and product delivery — by delivery entity."
+  breadcrumbs={crumbs}
+>
+  <PageHero
+    crumbs={crumbs}
+    eyebrow="Capabilities"
+    title="Twelve capability domains, each with a clear owner."
+    lede="Every capability is led by one of the group’s two businesses. Nine sit with Smarkitals Strategist, our advisory and managed services firm; three sit with Smarkitals Technologies, our software and technology business."
+  />
+  {groups.map(({ e, caps }) => (
+    <section class={`section ${e.id === 'technologies' ? 'section--paper' : ''} t-${e.id}`} aria-labelledby={`g-${e.id}`}>
+      <div class="wrap">
+        <div class="section-head section-head--row">
+          <div class="stack">
+            <span class={`tag tag--${e.id}`}>{e.legalName}</span>
+            <h2 class="h2" id={`g-${e.id}`}>{e.shortName}</h2>
+            <p class="muted measure">{e.tagline} <a class="link" href={e.profilePath}>Read the profile</a></p>
+          </div>
+          <ExtLink class="link" href={e.website} dest={e.id}>Visit {e.websiteLabel}</ExtLink>
+        </div>
+        <div class="grid-3">{caps.map((c, i) => <CapabilityCard cap={c} i={i % 3} />)}</div>
+      </div>
+    </section>
+  ))}
+  <InquiryCTA title="Not sure which capability fits?" text="Describe the problem in your own words. We’ll tell you which team should lead and whether a combined engagement makes sense." />
+</BaseLayout>

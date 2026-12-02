@@ -1,0 +1,161 @@
+---
+/**
+ * One leadership page for the whole group. No entity sections or tabs: every leader sits in one
+ * list, and each profile is labelled with the organisations they work for and their titles there.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import LeaderProfile from '../../components/LeaderProfile.astro';
+import Arrow from '../../components/Arrow.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import { entities, foundationLinks } from '../../content/site';
+import { visibleLeaders, leadershipLive, leadershipPreview, visibleRoles, visibleLinks, portraitFor, leaderHref } from '../../content/leadership';
+import { absUrl } from '../../lib/seo';
+
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'About', href: '/about/' }, { name: 'Leadership', href: '/leadership/' }];
+const featured = visibleLeaders.find((l) => l.placement === 'featured');
+const emeritus = visibleLeaders.find((l) => l.placement === 'emeritus');
+const team = visibleLeaders.filter((l) => l.placement === 'entity');
+
+// Person structured data — published profiles and published roles only.
+const personLd = visibleLeaders
+  .filter((l) => l.status === 'published')
+  .map((l) => {
+    const roles = visibleRoles(l).filter((r) => r.status === 'published');
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      '@id': absUrl(`/leadership/#${l.id}`),
+      name: l.name,
+      url: absUrl(leaderHref(l)),
+      jobTitle: roles.map((r) => r.title).filter(Boolean),
+      worksFor: roles.map((r) => ({ '@id': entities[r.entity].schemaId })),
+      description: l.shortBio,
+      ...(portraitFor(l) ? { image: absUrl(portraitFor(l)!.src) } : {}),
+      ...(visibleLinks(l).length ? { sameAs: visibleLinks(l).map((k) => k.href) } : {}),
+    };
+  });
+const pageLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'Leadership | Smarkitals Group',
+  url: absUrl('/leadership/'),
+  about: { '@id': entities.group.schemaId },
+};
+const orgs = [
+  { id: 'strategist' as const, text: 'Advisory, management consulting and managed services.' },
+  { id: 'technologies' as const, text: 'SaaS, technology consulting and digital delivery.' },
+  { id: 'foundation' as const, text: 'The group’s social impact initiative, with its own leadership and governance.' },
+];
+---
+<BaseLayout
+  title="Leadership | Smarkitals Group"
+  description="Meet the people leading Smarkitals Group, Smarkitals Strategist, Smarkitals Technologies and Mel Milap Foundation."
+  canonical="/leadership/"
+  breadcrumbs={crumbs}
+  ogImage="/og/leadership.png"
+  noindex={!leadershipLive || leadershipPreview}
+  jsonLd={[pageLd, ...personLd]}
+>
+  <PageHero
+    crumbs={crumbs}
+    eyebrow="About · Leadership"
+    title="Leadership at Smarkitals Group"
+    lede="Meet the people leading Smarkitals Group’s advisory and technology businesses and the team behind Mel Milap Foundation."
+    art="none"
+  >
+    {leadershipPreview && (
+      <p class="preview-note" role="note"><strong>Preview build.</strong> Profiles marked “Draft” are awaiting approval and are hidden on the live site.</p>
+    )}
+    <p class="legend" aria-label="Colour key">
+      <span class="tag tag--plain">Each profile shows where that person works:</span>
+      <span class="tag">Smarkitals Group</span>
+      <span class="tag tag--strategist">Strategist</span>
+      <span class="tag tag--technologies">Technologies</span>
+      <span class="tag tag--foundation">Mel Milap Foundation</span>
+    </p>
+  </PageHero>
+
+  {!leadershipLive && (
+    <section class="section section--paper">
+      <div class="wrap-narrow notice stack">
+        <p><strong>Leadership profiles are being finalised.</strong></p>
+        <p class="muted">Approved profiles of the people leading the group, its businesses and Mel Milap Foundation will be published here.</p>
+        <a class="link" href="/about/">About the group <Arrow /></a>
+      </div>
+    </section>
+  )}
+
+  {leadershipLive && (
+    <section class="section section--paper" id="team" aria-label="Leadership team">
+      <div class="wrap stack-lg">
+        {featured && <LeaderProfile leader={featured} variant="featured" headingLevel="h2" />}
+        {emeritus && <LeaderProfile leader={emeritus} variant="emeritus" headingLevel="h2" />}
+        {team.length > 0 && (
+          <div class="team">
+            {team.map((l, i) => <LeaderProfile leader={l} variant="card" headingLevel="h2" i={i % 3} />)}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="orgs-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Across the group</p>
+        <h2 class="h2" id="orgs-h">The organisations they lead</h2>
+      </div>
+      <ul class="orgs">
+        {orgs.map((o) => {
+          const e = entities[o.id];
+          return (
+            <li class={`orgs__item t-${o.id}`}>
+              <p class="orgs__name">{e.legalName}</p>
+              <p class="muted small">{o.text}</p>
+              <div class="orgs__links">
+                {o.id === 'foundation' ? (
+                  <Fragment>
+                    <a class="link small" href="/impact/mel-milap-foundation/">Explore our social impact <Arrow /></a>
+                    <ExtLink class="link small" href={foundationLinks.home} dest="foundation">Visit Mel Milap Foundation</ExtLink>
+                  </Fragment>
+                ) : (
+                  <Fragment>
+                    <a class="link small" href={e.profilePath}>Profile <Arrow /></a>
+                    <ExtLink class="link small" href={e.website} dest={o.id}>{e.websiteLabel}</ExtLink>
+                  </Fragment>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <InquiryCTA title="Talk to the team" text="Tell us what you’re working on and we’ll route your inquiry to the business that leads that work." />
+</BaseLayout>
+
+<style>
+  .preview-note { padding: 0.75rem 1rem; border-radius: 12px; background: #fbe9c8; color: #6b4310; font-size: 0.92rem; max-width: 70ch; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .legend .tag--plain { background: none; padding-left: 0; color: var(--slate); font-weight: 500; }
+  .team { display: grid; gap: var(--space-5); }
+  @media (min-width: 700px) { .team { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1060px) { .team { grid-template-columns: repeat(3, 1fr); } }
+  :global(.leader[id]) { scroll-margin-top: 100px; }
+  .orgs { list-style: none; display: grid; gap: var(--space-4); }
+  @media (min-width: 900px) { .orgs { grid-template-columns: repeat(3, 1fr); } }
+  .orgs__item { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-5); background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: var(--radius); }
+  .orgs__name { font-weight: 650; }
+  .orgs__links { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-2); }
+</style>
+
+<script>
+  // Re-align to a #profile link once fonts and layout have settled.
+  if (location.hash) {
+    const go = () => document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(go));
+  }
+</script>

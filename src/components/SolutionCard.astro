@@ -1,0 +1,13 @@
+---
+import Arrow from './Arrow.astro';
+import EntityTag from './EntityTag.astro';
+import type { Solution } from '../content/types';
+interface Props { sol: Solution; blurb?: string; i?: number }
+const { sol, blurb, i = 0 } = Astro.props;
+---
+<article class={`card card--link reveal t-${sol.lead}`} style={`--i:${i}`}>
+  <div><EntityTag entity={sol.lead} prefix="Led by" /></div>
+  <h3 class="h3"><a class="card__cover" href={`/solutions/${sol.slug}/`}>{sol.title}</a></h3>
+  <p class="muted">{blurb ?? sol.summary}</p>
+  <div class="card__foot"><span class="link" aria-hidden="true">See the engagement <Arrow /></span></div>
+</article>

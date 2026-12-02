@@ -1,0 +1,52 @@
+---
+/** Individual leader pages — generated only for published profiles with an approved full bio. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Arrow from '../../components/Arrow.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import { entities } from '../../content/site';
+import { leaders, leaderHasPage, visibleRoles, visibleLinks, portraitFor, type Leader } from '../../content/leadership';
+import { absUrl } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return leaders.filter(leaderHasPage).map((leader) => ({ params: { slug: leader.id }, props: { leader } }));
+}
+const { leader: l } = Astro.props as { leader: Leader };
+const roles = visibleRoles(l).filter((r) => r.status === 'published');
+const portrait = portraitFor(l);
+const links = visibleLinks(l);
+const path = `/leadership/${l.id}/`;
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Leadership', href: '/leadership/' }, { name: l.name, href: path }];
+const ld = [{
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: absUrl(path),
+  mainEntity: {
+    '@type': 'Person', '@id': absUrl(`/leadership/#${l.id}`), name: l.name,
+    jobTitle: roles.map((r) => r.title).filter(Boolean), worksFor: roles.map((r) => ({ '@id': entities[r.entity].schemaId })),
+    description: l.shortBio, ...(portrait ? { image: absUrl(portrait.src) } : {}), ...(links.length ? { sameAs: links.map((k) => k.href) } : {}),
+  },
+}];
+---
+<BaseLayout title={`${l.name} | Leadership | Smarkitals Group`} description={`${l.name}, ${roles[0]?.title ?? 'Smarkitals Group'}. ${l.shortBio}`.slice(0, 158)} breadcrumbs={crumbs} jsonLd={ld} ogImage="/og/leadership.png">
+  <PageHero crumbs={crumbs} eyebrow="Leadership" title={l.name} art="none">
+    <ul class="ptitles">{roles.map((r) => <li>{r.title}</li>)}</ul>
+  </PageHero>
+  <section class="section section--paper">
+    <div class="wrap split">
+      <div>{portrait && <img src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.alt} style="border-radius:22px;aspect-ratio:4/5;object-fit:cover" />}</div>
+      <div class="stack-lg">
+        <div class="prose"><p class="lede">{l.shortBio}</p>{l.extendedBio!.map((p) => <p>{p}</p>)}</div>
+        {l.responsibilities.length > 0 && <div class="stack"><h2 class="h3">Responsible for</h2><ul class="dashes">{l.responsibilities.map((x) => <li>{x}</li>)}</ul></div>}
+        <div class="btn-row">
+          <a class="btn btn--ghost" href="/leadership/">All leadership <Arrow /></a>
+          {roles.filter((r) => r.entity !== 'group').map((r) => <a class="link" href={entities[r.entity].profilePath}>{entities[r.entity].shortName} <Arrow /></a>)}
+          {links.map((k) => <ExtLink class="link" href={k.href} dest={`leader-${k.label.toLowerCase()}`}>{k.label}</ExtLink>)}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .ptitles { list-style: none; display: grid; gap: 0.2rem; font-weight: 600; font-size: var(--step-1); color: var(--teal); }
+</style>

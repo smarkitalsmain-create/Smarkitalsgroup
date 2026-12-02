@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import { entities, contacts } from '../../content/site';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Contact', href: '/contact/' }];
+const routes = [
+  { e: entities.strategist, c: contacts.strategist, for: 'Finance, tax structuring, strategy, sales, HR, operations, risk, family office, NPO and CSR advisory.' },
+  { e: entities.technologies, c: contacts.technologies, for: 'Software products including Merceton, technology consulting, ERP, integrations and product delivery.' },
+];
+---
+<BaseLayout
+  title="Contact Smarkitals Group | Discuss Your Requirements"
+  description="Send an inquiry to Smarkitals Group. We route it to Smarkitals Strategist LLP or Smarkitals Technologies India Pvt. Ltd. based on what you need."
+  breadcrumbs={crumbs}
+>
+  <PageHero crumbs={crumbs} eyebrow="Contact" title="Tell us what you’re working on." lede="Choose the service or solution closest to your need and we’ll route your message to the business that leads that work." art="none" />
+  <section class="section section--paper">
+    <div class="wrap contact">
+      <div><ContactForm /></div>
+      <aside class="stack-lg" aria-label="Who handles what">
+        <div class="stack">
+          <h2 class="h3">Where your inquiry goes</h2>
+          {routes.map(({ e, c, for: f }) => (
+            <div class={`route t-${e.id}`}>
+              <p class="route__n">{e.legalName}</p>
+              <p class="small muted">{f}</p>
+              {c.email && <p class="small"><a class="link" href={`mailto:${c.email}`}>{c.email}</a></p>}
+              {c.phone && <p class="small"><a class="link" href={`tel:${c.phone.replace(/\s/g, '')}`}>{c.phone}</a></p>}
+              <p class="small"><ExtLink class="link" href={e.website} dest={e.id}>{e.websiteLabel}</ExtLink></p>
+            </div>
+          ))}
+        </div>
+        <div class="route t-foundation">
+          <p class="route__n">{entities.foundation.legalName}</p>
+          <p class="small muted">Programmes, volunteering, partnerships and donations are handled by the Foundation itself, a separately governed nonprofit.</p>
+          <p class="small"><ExtLink class="link" href={entities.foundation.website} dest="foundation">Visit Mel Milap Foundation</ExtLink></p>
+        </div>
+        {(contacts.group.email || contacts.group.phone || contacts.group.address) && (
+          <div class="stack">
+            <h2 class="h3">Group contact</h2>
+            {contacts.group.email && <p><a class="link" href={`mailto:${contacts.group.email}`}>{contacts.group.email}</a></p>}
+            {contacts.group.phone && <p><a class="link" href={`tel:${contacts.group.phone.replace(/\s/g, '')}`}>{contacts.group.phone}</a></p>}
+            {contacts.group.address && <address style="font-style:normal">{contacts.group.address}</address>}
+          </div>
+        )}
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .contact { display: grid; gap: var(--space-8); }
+  @media (min-width: 1000px) { .contact { grid-template-columns: 1.6fr 1fr; gap: var(--space-8); align-items: start; } .contact aside { position: sticky; top: calc(var(--header-h) + 24px); } }
+  .route { padding: var(--space-5); border-radius: var(--radius); background: var(--ivory); border-left: 4px solid var(--accent); display: grid; gap: 0.35rem; }
+  .route__n { font-weight: 650; }
+</style>

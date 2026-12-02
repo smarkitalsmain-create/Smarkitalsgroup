@@ -1,0 +1,118 @@
+---
+/**
+ * Interactive engagement diagram: when Strategist and Technologies contribute in each phase.
+ * Includes a full text equivalent (table) that is always in the HTML.
+ */
+import type { DiagramPhase } from '../content/types';
+import { entities } from '../content/site';
+interface Props { phases: DiagramPhase[]; title?: string; id?: string }
+const { phases, title = 'Who contributes, and when', id = 'diagram' } = Astro.props;
+const lanes = [
+  { key: 'strategist' as const, e: entities.strategist },
+  { key: 'technologies' as const, e: entities.technologies },
+];
+---
+<section class="diagram" data-diagram aria-labelledby={`${id}-h`}>
+  <div class="section-head">
+    <h2 class="h2" id={`${id}-h`}>{title}</h2>
+    <p class="muted">Select a phase to see what each company does. Each company contracts for its own part of the work.</p>
+  </div>
+
+  <div class="diagram__board" style={`--cols:${phases.length}`}>
+    <div class="diagram__corner" aria-hidden="true"></div>
+    {phases.map((p, i) => (
+      <button type="button" class="diagram__phase" aria-pressed={i === 0 ? 'true' : 'false'} data-phase={i} aria-controls={`${id}-detail`}>
+        <span class="diagram__pn">Phase {i + 1}</span>
+        <span class="diagram__pt">{p.phase}</span>
+      </button>
+    ))}
+    {lanes.map((l) => (
+      <Fragment>
+        <div class={`diagram__lane t-${l.key}`}><span class={`tag tag--${l.key}`}>{l.e.shortName}</span></div>
+        {phases.map((p, i) => (
+          <div class={`diagram__cell t-${l.key}`} data-col={i} aria-hidden="true">
+            {p[l.key] ? <span class="diagram__bar" style={`--d:${i * 90}ms`}></span> : <span class="diagram__none"></span>}
+          </div>
+        ))}
+      </Fragment>
+    ))}
+  </div>
+
+  <div class="diagram__detail" id={`${id}-detail`} aria-live="polite">
+    {phases.map((p, i) => (
+      <div class="diagram__d" data-detail={i} hidden={i !== 0}>
+        <p class="eyebrow">Phase {i + 1} · {p.phase}</p>
+        <p class="h3">{p.summary}</p>
+        <div class="grid-2 mt-4">
+          {lanes.map((l) => (
+            <div class={`diagram__dcol t-${l.key}`}>
+              <p class="small" style="font-weight:650;color:var(--accent)">{l.e.shortName}</p>
+              <p class="muted">{p[l.key] ?? 'No involvement in this phase.'}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <details class="diagram__text">
+    <summary>Read the diagram as text</summary>
+    <table>
+      <caption class="sr-only">{title}</caption>
+      <thead><tr><th scope="col">Phase</th><th scope="col">{entities.strategist.shortName}</th><th scope="col">{entities.technologies.shortName}</th></tr></thead>
+      <tbody>
+        {phases.map((p, i) => (
+          <tr><th scope="row">{i + 1}. {p.phase}</th><td>{p.strategist ?? '—'}</td><td>{p.technologies ?? '—'}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</section>
+
+<style>
+  .diagram__board { display: grid; grid-template-columns: minmax(120px, 0.8fr) repeat(var(--cols), 1fr); gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  @media (max-width: 719px) { .diagram__board { grid-template-columns: 96px repeat(var(--cols), minmax(112px, 1fr)); } }
+  .diagram__phase {
+    display: grid; gap: 0.15rem; text-align: left; padding: 0.8rem 0.9rem; min-height: 64px; border-radius: 12px; border: 1.5px solid var(--line-strong);
+    background: var(--paper); cursor: pointer; transition: background-color var(--dur-2), border-color var(--dur-2), color var(--dur-2), transform var(--dur-1);
+  }
+  .diagram__phase:hover { border-color: var(--ink); }
+  .diagram__phase:active { transform: scale(0.98); }
+  .diagram__phase[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .diagram__pn { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
+  .diagram__pt { font-weight: 600; font-size: 0.95rem; line-height: 1.25; }
+  .diagram__lane { display: flex; align-items: center; }
+  .diagram__cell { display: flex; align-items: center; padding: 0 2px; min-height: 52px; border-radius: 10px; transition: background-color var(--dur-2); }
+  .diagram__cell.is-on { background: var(--accent-soft); }
+  .diagram__bar { display: block; width: 100%; height: 14px; border-radius: 999px; background: var(--accent); transform-origin: left; }
+  :global(.js) .diagram.is-visible .diagram__bar { animation: bar-in 600ms var(--ease-out) both; animation-delay: var(--d); }
+  @keyframes bar-in { from { transform: scaleX(0); } }
+  .diagram__none { display: block; width: 100%; height: 1px; background: var(--line-strong); }
+  .diagram__detail { margin-top: var(--space-5); padding: var(--space-6); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); min-height: 180px; }
+  .diagram__d:not([hidden]) { animation: d-in 320ms var(--ease-out); }
+  @keyframes d-in { from { opacity: 0; transform: translateY(6px); } }
+  .diagram__text { margin-top: var(--space-4); }
+  .diagram__text summary { cursor: pointer; font-weight: 600; color: var(--teal); min-height: 44px; display: inline-flex; align-items: center; }
+  .diagram__text table { width: 100%; border-collapse: collapse; margin-top: var(--space-3); font-size: 0.95rem; background: var(--paper); }
+  .diagram__text th, .diagram__text td { text-align: left; vertical-align: top; padding: 0.75rem; border: 1px solid var(--line); }
+  .diagram__text thead th { background: var(--ivory-2); }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-diagram]')) {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-phase]'));
+    const details = Array.from(root.querySelectorAll<HTMLElement>('[data-detail]'));
+    const cells = Array.from(root.querySelectorAll<HTMLElement>('[data-col]'));
+    const show = (i: number) => {
+      buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+      details.forEach((d, j) => (d.hidden = i !== j));
+      cells.forEach((c) => c.classList.toggle('is-on', Number(c.dataset.col) === i));
+    };
+    buttons.forEach((b, i) => b.addEventListener('click', () => show(i)));
+    show(0);
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { root.classList.add('is-visible'); io.disconnect(); } }, { threshold: 0.3 });
+      io.observe(root);
+    } else root.classList.add('is-visible');
+  }
+</script>

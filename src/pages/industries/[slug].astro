@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Arrow from '../../components/Arrow.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import CapabilityCard from '../../components/CapabilityCard.astro';
+import SolutionCard from '../../components/SolutionCard.astro';
+import { publishedIndustries } from '../../content/industries';
+import { getCapability } from '../../content/capabilities';
+import { getSolution } from '../../content/solutions';
+import { entities } from '../../content/site';
+import type { Industry } from '../../content/types';
+import { withBrand } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return publishedIndustries.map((ind) => ({ params: { slug: ind.slug }, props: { ind } }));
+}
+const { ind } = Astro.props as { ind: Industry };
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Industries', href: '/industries/' },
+  { name: ind.title, href: `/industries/${ind.slug}/` },
+];
+const caps = ind.capabilities.map(getCapability).filter((c) => c && c.status === 'published');
+const sols = ind.solutions.map(getSolution).filter((s) => s && s.status === 'published');
+const linkFor = (c: Industry['challenges'][number]) => {
+  if (c.solution) { const s = getSolution(c.solution); if (s) return { href: `/solutions/${s.slug}/`, label: s.title }; }
+  if (c.capability) { const k = getCapability(c.capability); if (k) return { href: `/capabilities/${k.slug}/`, label: k.title }; }
+  return null;
+};
+---
+<BaseLayout title={withBrand(ind.metaTitle)} description={ind.metaDescription} breadcrumbs={crumbs}>
+  <PageHero crumbs={crumbs} eyebrow="Industry" title={ind.title} lede={ind.intro}>
+    <div class="btn-row mt-4"><a class="btn btn--teal" href="/contact/">Discuss your requirements <Arrow /></a></div>
+  </PageHero>
+
+  <section class="section section--paper" aria-labelledby="ch-h">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Operating problems</p><h2 class="h2" id="ch-h">What we typically see — and how we help</h2></div>
+      <ol class="chal">
+        {ind.challenges.map((c, i) => {
+          const l = linkFor(c);
+          return (
+            <li class="chal__item reveal" style={`--i:${i % 3}`}>
+              <span class="chal__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div class="stack">
+                <h3 class="h3">{c.title}</h3>
+                <p class="muted">{c.text}</p>
+                {l && <a class="link small" href={l.href}>{l.label} <Arrow /></a>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  {sols.length > 0 && (
+    <section class="section" aria-labelledby="sol-h">
+      <div class="wrap">
+        <h2 class="h2" id="sol-h">Relevant solutions</h2>
+        <div class="grid-3 mt-6">{sols.map((s, i) => <SolutionCard sol={s!} i={i} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--paper" aria-labelledby="cap-h">
+    <div class="wrap">
+      <h2 class="h2" id="cap-h">Capabilities that apply</h2>
+      <div class="grid-4 mt-6">{caps.map((c, i) => <CapabilityCard cap={c!} showEntity compact i={i} />)}</div>
+    </div>
+  </section>
+
+  {ind.foundationNote && (
+    <section class="section--tight">
+      <div class="wrap">
+        <div class="notice notice--foundation stack">
+          <h2 class="h3">Looking for a social impact partner rather than an adviser?</h2>
+          <p>The services above are commercial engagements with Smarkitals Strategist LLP. Mel Milap Foundation, a social impact initiative of Smarkitals Group, is a separately governed nonprofit working in education, meals and nutrition, and animal welfare. Partnerships with the Foundation are arranged directly with it.</p>
+          <div class="btn-row">
+            <a class="link" style="color:var(--mmf-magenta)" href="/impact/mel-milap-foundation/">About Mel Milap Foundation <Arrow /></a>
+            <ExtLink class="link" href={entities.foundation.website} dest="foundation">Visit Mel Milap Foundation</ExtLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <InquiryCTA title={`Working in ${ind.title.toLowerCase()}?`} text="Tell us what’s slowing you down. We’ll suggest where to start and which team should lead." />
+</BaseLayout>
+<style>
+  .chal { list-style: none; display: grid; gap: var(--space-5); }
+  @media (min-width: 900px) { .chal { grid-template-columns: repeat(2, 1fr); gap: var(--space-6) var(--space-7); } }
+  .chal__item { display: grid; grid-template-columns: 3rem 1fr; gap: var(--space-4); padding-top: var(--space-5); border-top: 1px solid var(--line); }
+  .chal__n { font-family: var(--font-serif); font-size: 1.5rem; color: var(--teal); line-height: 1.1; }
+</style>

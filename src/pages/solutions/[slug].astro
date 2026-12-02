@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Arrow from '../../components/Arrow.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import EngagementSteps from '../../components/EngagementSteps.astro';
+import EngagementDiagram from '../../components/EngagementDiagram.astro';
+import Deliverables from '../../components/Deliverables.astro';
+import FAQ from '../../components/FAQ.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import CapabilityCard from '../../components/CapabilityCard.astro';
+import { publishedSolutions } from '../../content/solutions';
+import { getCapability } from '../../content/capabilities';
+import { getIndustry } from '../../content/industries';
+import { entities } from '../../content/site';
+import { serviceLd, faqLd, withBrand } from '../../lib/seo';
+import type { Solution } from '../../content/types';
+
+export function getStaticPaths() {
+  return publishedSolutions.map((sol) => ({ params: { slug: sol.slug }, props: { sol } }));
+}
+const { sol } = Astro.props as { sol: Solution };
+const lead = entities[sol.lead];
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Solutions', href: '/solutions/' },
+  { name: sol.title, href: `/solutions/${sol.slug}/` },
+];
+const caps = sol.capabilities.map(getCapability).filter((c) => c && c.status === 'published');
+const inds = sol.industries.map(getIndustry).filter((i) => i && i.status === 'published');
+const ld: object[] = [serviceLd({ name: sol.title, description: sol.metaDescription, path: `/solutions/${sol.slug}/`, provider: sol.lead })];
+if (sol.faqs.length) ld.push(faqLd(sol.faqs));
+---
+<BaseLayout title={withBrand(sol.metaTitle)} description={sol.metaDescription} breadcrumbs={crumbs} jsonLd={ld}>
+  <div class={`t-${sol.lead}`}>
+    <PageHero crumbs={crumbs} eyebrow="Solution" title={sol.title} lede={sol.summary} art="orbit">
+      <div class="page-hero__meta">
+        <span class="small muted">Lead entity</span>
+        <a class={`tag tag--${sol.lead}`} href={lead.profilePath} style="text-decoration:none">{lead.legalName}</a>
+        {sol.support && <span class="small muted">with</span>}
+        {sol.support && <a class={`tag tag--${sol.support.entity}`} href={entities[sol.support.entity].profilePath} style="text-decoration:none">{entities[sol.support.entity].legalName}</a>}
+      </div>
+      <div class="btn-row mt-4">
+        <a class="btn btn--teal" href={`/contact/?interest=${sol.slug}`}>Discuss this engagement <Arrow /></a>
+      </div>
+    </PageHero>
+
+    <section class="section section--paper" aria-labelledby="problem-h">
+      <div class="wrap split split--even">
+        <div class="stack">
+          <p class="eyebrow">The problem</p>
+          <h2 class="h2" id="problem-h">Why organisations ask for this</h2>
+          <p class="lede">{sol.problem}</p>
+        </div>
+        <div class="panel panel--soft stack">
+          <h2 class="h3" id="for-h">Who it’s for</h2>
+          <ul class="ticks">{sol.forWho.map((w) => <li>{w}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="scope-h">
+      <div class="wrap">
+        <div class="section-head"><p class="eyebrow">Scope</p><h2 class="h2" id="scope-h">What the engagement covers</h2></div>
+        <div class="grid-3">
+          {sol.scope.map((s, i) => (
+            <div class="scope reveal" style={`--i:${i % 3}`}>
+              <h3 class="h3">{s.title}</h3>
+              <p class="muted">{s.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--paper" aria-label="Deliverables">
+      <div class="wrap"><Deliverables items={sol.deliverables} /></div>
+    </section>
+
+    {sol.diagram && (
+      <section class="section" aria-label="Engagement diagram">
+        <div class="wrap"><EngagementDiagram phases={sol.diagram} /></div>
+      </section>
+    )}
+
+    <section class="section section--ivory2" aria-label="Engagement steps">
+      <div class="wrap"><EngagementSteps steps={sol.steps} title="How the engagement runs" /></div>
+    </section>
+
+    <section class="section" aria-labelledby="lead-h">
+      <div class="wrap split">
+        <div class="stack">
+          <p class="eyebrow">Who delivers</p>
+          <h2 class="h2" id="lead-h">{lead.shortName} leads this engagement</h2>
+        </div>
+        <div class="stack">
+          <p class="lede">{lead.legalName} is accountable for scope, team and delivery.</p>
+          {sol.support && <p class="muted"><strong>{entities[sol.support.entity].legalName}:</strong> {sol.support.role} It contracts separately for its part of the work.</p>}
+          <div class="btn-row">
+            <a class="btn btn--ghost" href={lead.profilePath}>About {lead.shortName} <Arrow /></a>
+            <ExtLink class="link" href={lead.website} dest={lead.id}>Visit {lead.websiteLabel}</ExtLink>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {sol.scenario && (
+      <section class="section--tight">
+        <div class="wrap">
+          <figure class="scenario">
+            <figcaption><span class="tag tag--plain">{sol.scenario.title}</span></figcaption>
+            <blockquote><p>{sol.scenario.text}</p></blockquote>
+          </figure>
+        </div>
+      </section>
+    )}
+
+    {sol.foundationNote && (
+      <section class="section--tight">
+        <div class="wrap">
+          <div class="notice notice--foundation stack">
+            <h2 class="h3">Commercial advisory or a Foundation partnership?</h2>
+            <p>This page describes a paid advisory service from {lead.legalName}. If you want to explore a CSR partnership with Mel Milap Foundation, a separately governed nonprofit, please contact the Foundation directly — that conversation is separate from any service engagement.</p>
+            <div class="btn-row">
+              <a class="link" style="color:var(--mmf-magenta)" href="/impact/mel-milap-foundation/">About Mel Milap Foundation <Arrow /></a>
+              <ExtLink class="link" href={entities.foundation.website} dest="foundation">Visit Mel Milap Foundation</ExtLink>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="section section--paper" aria-labelledby="caps-h">
+      <div class="wrap">
+        <h2 class="h2" id="caps-h">Capabilities involved</h2>
+        <div class="grid-4 mt-6">{caps.map((c, i) => <CapabilityCard cap={c!} showEntity compact i={i} />)}</div>
+        {inds.length > 0 && (
+          <p class="mt-6"><span class="muted">Common in: </span>
+            {inds.map((ind, i) => <Fragment><a class="link" href={`/industries/${ind!.slug}/`}>{ind!.title}</a>{i < inds.length - 1 ? ', ' : ''}</Fragment>)}
+          </p>
+        )}
+      </div>
+    </section>
+
+    {sol.faqs.length > 0 && <section class="section"><div class="wrap-narrow"><FAQ faqs={sol.faqs} /></div></section>}
+
+    <InquiryCTA title={`Talk to us about ${sol.title}`} interest={sol.slug} entity={sol.lead} label="Discuss your requirements" />
+  </div>
+</BaseLayout>
+<style>
+  .scope { padding: var(--space-5); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: var(--space-2); align-content: start; border-top: 3px solid var(--accent); }
+  .scenario { margin: 0; padding: var(--space-6); border-radius: var(--radius-lg); background: var(--ivory-2); display: grid; gap: var(--space-3); }
+  .scenario blockquote { margin: 0; font-family: var(--font-serif); font-size: var(--step-2); line-height: 1.3; max-width: 52ch; }
+</style>

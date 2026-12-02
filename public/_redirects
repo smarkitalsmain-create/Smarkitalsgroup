@@ -1,0 +1,9 @@
+# Redirect map (Cloudflare Pages / Netlify format). One rule per line: <from> <to> <status>
+# Add legacy URLs here before launch. Keep destinations canonical (https, trailing slash).
+/impact                     /impact/mel-milap-foundation/                301
+/impact/                    /impact/mel-milap-foundation/                301
+/services/*                 /capabilities/                               301
+/about-us/                  /about/                                      301
+/contact-us/                /contact/                                    301
+/foundation/                /impact/mel-milap-foundation/                301
+/mel-milap-foundation/      /impact/mel-milap-foundation/                301

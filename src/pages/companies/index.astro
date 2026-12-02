@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import EntityProfile from '../../components/EntityProfile.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import Arrow from '../../components/Arrow.astro';
+import { entities } from '../../content/site';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'About', href: '/about/' }, { name: 'Companies', href: '/companies/' }];
+---
+<BaseLayout
+  title="Our Companies | Smarkitals Strategist & Smarkitals Technologies"
+  description="Smarkitals Group brings together Smarkitals Strategist LLP for advisory and managed services and Smarkitals Technologies India Pvt. Ltd. for software and technology delivery."
+  breadcrumbs={crumbs}
+  orgGraph
+>
+  <PageHero crumbs={crumbs} eyebrow="Our companies"
+    title="Two businesses. One way of working."
+    lede="Smarkitals Group is an umbrella brand. Its two commercial businesses each contract, invoice and deliver in their own name, and plan together when a client needs both." />
+  <section class="section section--paper">
+    <div class="wrap grid-2">
+      <EntityProfile entity={entities.strategist} headingLevel="h2" />
+      <EntityProfile entity={entities.technologies} headingLevel="h2" i={1} />
+    </div>
+  </section>
+  <section class="section" aria-labelledby="how-h">
+    <div class="wrap split">
+      <div class="stack"><p class="eyebrow">Working together</p><h2 class="h2" id="how-h">When both businesses are involved</h2></div>
+      <div class="stack-lg">
+        <div class="stack"><h3 class="h3">One plan, two clear scopes</h3><p class="muted">On combined engagements such as an ERP implementation, Strategist designs processes, costing and controls while Technologies designs and delivers the system. Each company signs for its own scope, so you always know who is accountable for what.</p></div>
+        <div class="stack"><h3 class="h3">A single point of coordination</h3><p class="muted">The lead company coordinates the plan, the steering meetings and the reporting, so you do not have to manage two vendors.</p></div>
+        <div class="stack"><h3 class="h3">No obligation to use both</h3><p class="muted">Most clients work with one business. We bring in the other only when the work needs it, and we say so in the proposal.</p></div>
+        <a class="link" href="/solutions/erp-implementation-process-redesign/">See a combined engagement: ERP Implementation <Arrow /></a>
+      </div>
+    </div>
+  </section>
+  <section class="section--tight">
+    <div class="wrap">
+      <div class="notice notice--foundation">
+        <p><strong>And the Foundation?</strong> Mel Milap Foundation is the group’s social impact initiative — a separately governed nonprofit, not a commercial company. <a class="link" style="color:var(--mmf-magenta)" href="/impact/mel-milap-foundation/">Read the Foundation profile <Arrow /></a></p>
+      </div>
+    </div>
+  </section>
+  <InquiryCTA />
+</BaseLayout>

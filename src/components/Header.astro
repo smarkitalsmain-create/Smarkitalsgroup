@@ -1,0 +1,120 @@
+---
+import Logo from './Logo.astro';
+import Arrow from './Arrow.astro';
+import ExtLink from './ExtLink.astro';
+import { capabilitiesByEntity } from '../content/capabilities';
+import { entities } from '../content/site';
+import { leadershipLive } from '../content/leadership';
+
+const path = Astro.url.pathname;
+const isActive = (prefix: string) => path === prefix || path.startsWith(prefix);
+const strat = capabilitiesByEntity('strategist');
+const tech = capabilitiesByEntity('technologies');
+const chevron = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const aboutActive = isActive('/about/') || isActive('/companies/');
+---
+<header class="site-header" data-header>
+  <div class="wrap site-header__bar">
+    <a href="/" class="brand" aria-label="Smarkitals Group home">
+      <Logo name="group" height={48} class="brand__logo" alt="" eager />
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <ul class="nav__list">
+        <li class="nav__item" data-dropdown>
+          <a href="/about/" class="nav__link" data-active={aboutActive ? '' : undefined} aria-current={path === '/about/' ? 'page' : undefined}>About</a>
+          <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="dd-about" hidden data-toggle>
+            <span class="sr-only">Show About menu</span><Fragment set:html={chevron} />
+          </button>
+          <div class="dropdown" id="dd-about" data-panel>
+            <a href="/about/"><strong>About the group</strong><span>Our story and how the businesses work together</span></a>
+            <a href="/companies/"><strong>Our companies</strong><span>Strategist and Technologies at a glance</span></a>
+            <a href={entities.strategist.profilePath}><strong>{entities.strategist.shortName}</strong><span>Advisory, consulting and managed services</span></a>
+            <a href={entities.technologies.profilePath}><strong>{entities.technologies.shortName}</strong><span>Software products and technology delivery</span></a>
+          </div>
+        </li>
+        {leadershipLive && <li class="nav__item"><a href="/leadership/" class="nav__link" data-active={isActive('/leadership/') ? '' : undefined} aria-current={path === '/leadership/' ? 'page' : undefined}>Leadership</a></li>}
+        <li class="nav__item" data-dropdown data-mega>
+          <a href="/capabilities/" class="nav__link" data-active={isActive('/capabilities/') ? '' : undefined} aria-current={path === '/capabilities/' ? 'page' : undefined}>Capabilities</a>
+          <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mega-capabilities" hidden data-toggle>
+            <span class="sr-only">Show Capabilities menu</span><Fragment set:html={chevron} />
+          </button>
+          <div class="mega" id="mega-capabilities" data-panel>
+            <div class="wrap mega__grid">
+              <div class="mega__col t-strategist">
+                <h2>{entities.strategist.shortName}</h2>
+                <p class="mega__entity">{entities.strategist.legalName}</p>
+                <ul>
+                  {strat.map((c) => <li><a href={`/capabilities/${c.slug}/`}><span class="n">{c.number}</span>{c.title}</a></li>)}
+                </ul>
+              </div>
+              <div class="mega__col t-technologies">
+                <h2>{entities.technologies.shortName}</h2>
+                <p class="mega__entity">{entities.technologies.legalName}</p>
+                <ul>
+                  {tech.map((c) => <li><a href={`/capabilities/${c.slug}/`}><span class="n">{c.number}</span>{c.title}</a></li>)}
+                </ul>
+              </div>
+              <div class="mega__aside">
+                <p class="h4">Not sure where to start?</p>
+                <p class="small muted">Solutions bring capabilities together around an outcome, such as a health check or an ERP rollout.</p>
+                <a class="link" href="/solutions/">Browse solutions <Arrow /></a>
+                <a class="link" href="/capabilities/">All 12 capabilities <Arrow /></a>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="nav__item"><a href="/solutions/" class="nav__link" data-active={isActive('/solutions/') ? '' : undefined} aria-current={path === '/solutions/' ? 'page' : undefined}>Solutions</a></li>
+        <li class="nav__item"><a href="/industries/" class="nav__link" data-active={isActive('/industries/') ? '' : undefined} aria-current={path === '/industries/' ? 'page' : undefined}>Industries</a></li>
+        <li class="nav__item"><a href="/impact/mel-milap-foundation/" class="nav__link" data-active={isActive('/impact/') ? '' : undefined} aria-current={path === '/impact/mel-milap-foundation/' ? 'page' : undefined}>Impact</a></li>
+        <li class="nav__item"><a href="/insights/" class="nav__link" data-active={isActive('/insights/') ? '' : undefined} aria-current={path === '/insights/' ? 'page' : undefined}>Insights</a></li>
+      </ul>
+      <a href="/contact/" class="btn btn--teal nav__cta">Get in touch</a>
+    </nav>
+
+    <details class="mnav" data-mnav>
+      <summary aria-label="Menu"><span class="mnav__icon" aria-hidden="true"><span></span><span></span><span></span></span></summary>
+      <div class="mnav__panel">
+        <nav aria-label="Mobile">
+          <ul class="mnav__list">
+            <li>
+              <details>
+                <summary>About <Fragment set:html={chevron} /></summary>
+                <ul class="mnav__sub">
+                  <li><a href="/about/">About the group</a></li>
+                  <li><a href="/companies/">Our companies</a></li>
+                  <li><a href={entities.strategist.profilePath}>{entities.strategist.shortName}</a></li>
+                  <li><a href={entities.technologies.profilePath}>{entities.technologies.shortName}</a></li>
+                </ul>
+              </details>
+            </li>
+            {leadershipLive && <li><a href="/leadership/">Leadership</a></li>}
+            <li>
+              <details>
+                <summary>Capabilities <Fragment set:html={chevron} /></summary>
+                <ul class="mnav__sub">
+                  <li><a href="/capabilities/"><strong>All capabilities</strong></a></li>
+                  <li class="mnav__subhead">{entities.strategist.shortName}</li>
+                  {strat.map((c) => <li><a href={`/capabilities/${c.slug}/`}>{c.title}</a></li>)}
+                  <li class="mnav__subhead">{entities.technologies.shortName}</li>
+                  {tech.map((c) => <li><a href={`/capabilities/${c.slug}/`}>{c.title}</a></li>)}
+                </ul>
+              </details>
+            </li>
+            <li><a href="/solutions/">Solutions</a></li>
+            <li><a href="/industries/">Industries</a></li>
+            <li><a href="/impact/mel-milap-foundation/">Impact</a></li>
+            <li><a href="/insights/">Insights</a></li>
+          </ul>
+          <a href="/contact/" class="btn btn--teal mnav__cta">Get in touch <Arrow /></a>
+          <p class="small muted mt-6">Dedicated websites</p>
+          <ul class="mnav__list">
+            <li><ExtLink href={entities.strategist.website} dest="strategist">{entities.strategist.shortName}</ExtLink></li>
+            <li><ExtLink href={entities.technologies.website} dest="technologies">{entities.technologies.shortName}</ExtLink></li>
+            <li><ExtLink href={entities.foundation.website} dest="foundation">{entities.foundation.shortName}</ExtLink></li>
+          </ul>
+        </nav>
+      </div>
+    </details>
+  </div>
+</header>

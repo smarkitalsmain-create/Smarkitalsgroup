@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Arrow from '../../components/Arrow.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import Logo from '../../components/Logo.astro';
+import LeaderProfile from '../../components/LeaderProfile.astro';
+import { leadersForEntity } from '../../content/leadership';
+import CapabilityCard from '../../components/CapabilityCard.astro';
+import SolutionCard from '../../components/SolutionCard.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import { entities, contacts } from '../../content/site';
+import { capabilitiesByEntity } from '../../content/capabilities';
+import { publishedSolutions } from '../../content/solutions';
+import { products } from '../../content/drafts';
+
+export function getStaticPaths() {
+  return [
+    { params: { slug: 'smarkitals-strategist' }, props: { id: 'strategist' as const } },
+    { params: { slug: 'smarkitals-technologies' }, props: { id: 'technologies' as const } },
+  ];
+}
+const { id } = Astro.props;
+const e = entities[id];
+const other = entities[id === 'strategist' ? 'technologies' : 'strategist'];
+const caps = capabilitiesByEntity(id);
+const sols = publishedSolutions.filter((s) => s.lead === id || s.support?.entity === id);
+const contact = contacts[id];
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'About', href: '/about/' },
+  { name: 'Companies', href: '/companies/' },
+  { name: e.shortName, href: e.profilePath },
+];
+const meta = id === 'strategist'
+  ? { title: 'Smarkitals Strategist LLP | Business Advisory & Managed Services', description: 'Profile of Smarkitals Strategist LLP: business advisory, management consulting and managed services across finance, tax, strategy, HR, operations, risk, family office and NPO management.' }
+  : { title: 'Smarkitals Technologies India Pvt. Ltd. | SaaS & Technology Consulting', description: 'Profile of Smarkitals Technologies India Pvt. Ltd.: software products including Merceton, technology consulting, ERP implementation and digital product delivery.' };
+const ld = [{
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: meta.title,
+  url: `https://smarkitalsgroup.com${e.profilePath}`,
+  about: { '@id': e.schemaId },
+}];
+const entityLeaders = leadersForEntity(id);
+const live = id === 'technologies' ? products.filter((p) => p.status === 'published') : [];
+---
+<BaseLayout title={meta.title} description={meta.description} breadcrumbs={crumbs} jsonLd={ld} orgGraph>
+  <div class={`t-${id}`}>
+    <PageHero crumbs={crumbs} eyebrow={e.legalName} title={e.shortName} lede={e.tagline} variant="ink" art={id === 'strategist' ? 'grid' : 'orbit'}>
+      <div class="hero-logo" slot="before-title"><Logo name={id} reverse height={64} alt={`${e.shortName} logo`} eager /></div>
+      <div class="btn-row mt-4">
+        <ExtLink href={e.website} class="btn btn--light" dest={id}>Visit {e.websiteLabel}</ExtLink>
+        <a class="btn btn--outline-light" href="#capabilities">Capabilities</a>
+      </div>
+    </PageHero>
+    <div class="accent-rule" aria-hidden="true"></div>
+
+    <section class="section section--paper" aria-labelledby="profile-h">
+      <div class="wrap split">
+        <div class="stack">
+          <p class="eyebrow">Profile</p>
+          <h2 class="h2" id="profile-h">What {e.shortName} does</h2>
+          <dl class="facts">
+            <div><dt>Legal name</dt><dd>{e.legalName}</dd></div>
+            <div><dt>Role in the group</dt><dd>{id === 'strategist' ? 'Advisory, consulting and managed services' : 'Software products and technology delivery'}</dd></div>
+            <div><dt>Dedicated website</dt><dd><ExtLink class="link" href={e.website} dest={id}>{e.websiteLabel}</ExtLink></dd></div>
+            {contact.email && <div><dt>Email</dt><dd><a class="link" href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
+            {contact.phone && <div><dt>Phone</dt><dd><a class="link" href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a></dd></div>}
+          </dl>
+        </div>
+        <div class="prose">{e.profile.map((p) => <p>{p}</p>)}</div>
+      </div>
+    </section>
+
+    {live.length > 0 && (
+      <section class="section" aria-labelledby="prod-h">
+        <div class="wrap split">
+          <div class="stack"><p class="eyebrow">Products</p><h2 class="h2" id="prod-h">{live.map((p) => p.name).join(', ')}</h2></div>
+          <div class="stack">
+            {live.map((p) => (
+              <Fragment>
+                <p class="lede">{p.description}</p>
+                <ul class="ticks">{p.features.filter((f) => f.status === 'available').map((f) => <li>{f.name}</li>)}</ul>
+              </Fragment>
+            ))}
+            <a class="link" href="/capabilities/saas-software-products/">SaaS & Software Products <Arrow /></a>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {entityLeaders.length > 0 && (
+      <section class="section" aria-labelledby="lead-h">
+        <div class="wrap">
+          <div class="section-head section-head--row">
+            <div class="stack"><p class="eyebrow">Leadership</p><h2 class="h2" id="lead-h">Who leads {e.shortName}</h2></div>
+            <a class="link" href="/leadership/">Meet our leadership <Arrow /></a>
+          </div>
+          <div class="grid-3">{entityLeaders.map((l, i) => <LeaderProfile leader={l} variant="reference" entity={id} i={i} />)}</div>
+        </div>
+      </section>
+    )}
+
+    <section class="section" id="capabilities" aria-labelledby="caps-h">
+      <div class="wrap">
+        <div class="section-head"><p class="eyebrow">Capabilities</p><h2 class="h2" id="caps-h">{caps.length} capabilities led by {e.shortName}</h2></div>
+        <div class="grid-3">{caps.map((c, i) => <CapabilityCard cap={c} i={i % 3} />)}</div>
+      </div>
+    </section>
+
+    <section class="section section--paper" aria-labelledby="sol-h">
+      <div class="wrap">
+        <h2 class="h2" id="sol-h">Solutions {e.shortName} delivers or supports</h2>
+        <div class="grid-3 mt-6">{sols.map((s, i) => <SolutionCard sol={s} i={i % 3} />)}</div>
+      </div>
+    </section>
+
+    <section class="section--tight">
+      <div class="wrap">
+        <div class="notice">
+          <p>Need help that sits with the other business? <a class="link" href={other.profilePath}>See {other.shortName} <Arrow /></a></p>
+        </div>
+      </div>
+    </section>
+
+    <InquiryCTA title={`Work with ${e.shortName}`} entity={id} text={`Send an inquiry through the group site and it will reach ${e.legalName}. You can also visit ${e.websiteLabel}.`}>
+      <ExtLink href={e.website} class="btn btn--outline-light" dest={id}>Visit {e.websiteLabel}</ExtLink>
+    </InquiryCTA>
+  </div>
+</BaseLayout>
+<style>
+  .accent-rule { height: 6px; background: var(--accent); }
+  .facts { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; }
+  .facts div { display: grid; gap: 0.15rem; padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
+  .facts dt { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--slate); font-weight: 600; }
+  .facts dd { margin: 0; font-weight: 500; }
+</style>

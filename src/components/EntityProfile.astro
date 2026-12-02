@@ -1,0 +1,30 @@
+---
+import Arrow from './Arrow.astro';
+import ExtLink from './ExtLink.astro';
+import Logo from './Logo.astro';
+import type { Entity } from '../content/types';
+interface Props { entity: Entity; headingLevel?: 'h2' | 'h3'; i?: number }
+const { entity: e, headingLevel = 'h3', i = 0 } = Astro.props;
+const H = headingLevel;
+---
+<article class={`entity reveal t-${e.id}`} style={`--i:${i}`}>
+  <div class="entity__band" aria-hidden="true"></div>
+  <H class="entity__name"><Logo name={e.id as 'strategist' | 'technologies'} height={48} alt={e.shortName} /></H>
+  <p class="entity__legal">{e.legalName}</p>
+  <p class="entity__tagline">{e.tagline}</p>
+  <p class="muted">{e.summary}</p>
+  <ul class="ticks small">{e.remit.slice(0, 4).map((r) => <li>{r}</li>)}</ul>
+  <div class="entity__actions">
+    <a class="btn btn--ghost" href={e.profilePath}>Read the group profile <Arrow /></a>
+    <ExtLink class="link" href={e.website} dest={e.id}>Visit {e.websiteLabel}</ExtLink>
+  </div>
+</article>
+<style>
+  .entity { position: relative; display: grid; gap: var(--space-4); align-content: start; padding: var(--space-7) var(--space-6) var(--space-6); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+  .entity__band { position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--accent); }
+  .entity__name { margin-bottom: var(--space-2); }
+  .entity__legal { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 650; color: var(--accent); }
+  .entity__tagline { font-size: var(--step-1); font-weight: 500; }
+  .entity__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; margin-top: var(--space-3); }
+  .entity__actions .link { color: var(--accent); }
+</style>

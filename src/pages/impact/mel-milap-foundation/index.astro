@@ -1,0 +1,244 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Arrow from '../../../components/Arrow.astro';
+import ExtLink from '../../../components/ExtLink.astro';
+import MmfLogo from '../../../components/MmfLogo.astro';
+import LeaderProfile from '../../../components/LeaderProfile.astro';
+import { leadersForEntity } from '../../../content/leadership';
+import { entities, foundationLinks } from '../../../content/site';
+import { foundationIntro, programmes, waysToEngage, currentActivities, impactStories, impactFigures, disclosures } from '../../../content/foundation';
+
+const f = entities.foundation;
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Impact', href: '/impact/mel-milap-foundation/' },
+  { name: 'Mel Milap Foundation', href: '/impact/mel-milap-foundation/' },
+].filter((c, i, arr) => i === 0 || i === arr.length - 1 || c.name !== 'Impact');
+const mmfLeaders = leadersForEntity('foundation');
+const activities = currentActivities.filter((a) => a.status === 'published');
+const stories = impactStories.filter((s) => s.status === 'published' && s.consentRecorded);
+const figures = impactFigures.filter((x) => x.status === 'published' && x.period);
+const docs = disclosures.filter((d) => d.status === 'published');
+const engageHref: Record<string, string> = {
+  csr: foundationLinks.partner ?? foundationLinks.home,
+  ngo: foundationLinks.partner ?? foundationLinks.home,
+  volunteer: foundationLinks.volunteer ?? foundationLinks.home,
+  support: foundationLinks.donate ?? foundationLinks.home,
+};
+const icons: Record<string, string> = {
+  education: '<path d="M8 14 32 6l24 8-24 8z" /><path d="M16 17v12c0 3 7 7 16 7s16-4 16-7V17" /><path d="M56 14v14" />',
+  'meals-nutrition': '<path d="M8 30h48c0 11-11 18-24 18S8 41 8 30z" /><path d="M24 22c0-4 4-4 4-8M34 22c0-4 4-4 4-8" /><path d="M20 54h24" />',
+  'animal-welfare': '<ellipse cx="32" cy="40" rx="11" ry="9" /><circle cx="17" cy="27" r="4.5" /><circle cx="25" cy="17" r="4.5" /><circle cx="39" cy="17" r="4.5" /><circle cx="47" cy="27" r="4.5" />',
+};
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'Mel Milap Foundation | Social Impact at Smarkitals Group',
+    url: 'https://smarkitalsgroup.com/impact/mel-milap-foundation/',
+    about: { '@id': f.schemaId },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'NGO',
+    '@id': f.schemaId,
+    name: f.legalName,
+    url: f.website,
+    description: f.summary,
+    knowsAbout: ['Education', 'Meals and nutrition', 'Animal welfare'],
+  },
+];
+---
+<BaseLayout
+  title="Mel Milap Foundation | Social Impact at Smarkitals Group"
+  description="Learn how Mel Milap Foundation, a social impact initiative of Smarkitals Group, works in education, nutrition and animal welfare, and visit its official website."
+  canonical="/impact/mel-milap-foundation/"
+  breadcrumbs={crumbs}
+  jsonLd={ld}
+  bodyClass="theme-foundation"
+>
+  <section class="mm-hero">
+    <div class="wrap mm-hero__grid">
+      <div class="stack-lg">
+        <Breadcrumbs items={crumbs} />
+        <p class="eyebrow">Social impact · Smarkitals Group</p>
+        <h1 class="h1">Mel Milap Foundation</h1>
+        <p class="lede">{foundationIntro.lede}</p>
+        <div class="btn-row">
+          <ExtLink href={foundationLinks.home} class="btn btn--mmf" dest="foundation">Visit Mel Milap Foundation</ExtLink>
+          <a href="#programmes" class="btn btn--ghost">Our three focus areas</a>
+        </div>
+        <p class="small muted">Current programmes, stories and ways to give are published on the Foundation’s official website, {f.websiteLabel}.</p>
+      </div>
+      <div class="mm-hero__art">
+        <MmfLogo variant="stacked" height={352} alt="Mel Milap Foundation logo — A Smarkitals Group Initiative" eager />
+      </div>
+    </div>
+  </section>
+
+  <section class="section mm-paper" aria-labelledby="why-h">
+    <div class="wrap split">
+      <div class="stack"><p class="eyebrow">Why it exists</p><h2 class="h2" id="why-h">Coming together to help, consistently.</h2></div>
+      <div class="prose">{foundationIntro.why.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rel-h">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Relationship to the group</p><h2 class="h2" id="rel-h">An initiative of the group, governed on its own.</h2></div>
+      <div class="grid-3">
+        {foundationIntro.relationship.map((r, i) => (
+          <div class="mm-card reveal" style={`--i:${i}`}>
+            <h3 class="h3">{r.title}</h3>
+            <p class="muted">{r.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {mmfLeaders.length > 0 && (
+    <section class="section" aria-labelledby="mmf-lead-h">
+      <div class="wrap">
+        <div class="section-head section-head--row">
+          <div class="stack"><p class="eyebrow">Leadership</p><h2 class="h2" id="mmf-lead-h">Who leads the Foundation</h2></div>
+          <a class="link mm-link" href="/leadership/">Meet our leadership <Arrow /></a>
+        </div>
+        <div class="grid-3">{mmfLeaders.map((l, i) => <LeaderProfile leader={l} variant="reference" entity="foundation" i={i} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section mm-paper" id="programmes" aria-labelledby="prog-h">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Focus areas</p><h2 class="h2" id="prog-h">Three areas of work</h2></div>
+      <div class="mm-progs">
+        {programmes.map((p, i) => {
+          const ex = p.examples.filter((x) => x.status === 'published');
+          return (
+            <article class="mm-prog reveal" style={`--i:${i}`} aria-labelledby={`p-${p.id}`}>
+              <svg class="mm-prog__icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><Fragment set:html={icons[p.id]} /></svg>
+              <h3 class="h2" id={`p-${p.id}`}>{p.title}</h3>
+              <div class="stack">
+                <p class="mm-label">The need</p>
+                <p>{p.need}</p>
+              </div>
+              <div class="stack">
+                <p class="mm-label">The Foundation’s work</p>
+                <p class="muted">{p.work}</p>
+              </div>
+              {ex.length > 0 && (
+                <div class="stack">
+                  <p class="mm-label">Examples</p>
+                  <ul class="dashes">{ex.map((x) => <li>{x.text}</li>)}</ul>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+      <p class="small muted mt-6">For current programme details, see <ExtLink class="link" href={foundationLinks.home} dest="foundation">the Foundation’s official website</ExtLink>.</p>
+    </div>
+  </section>
+
+  {activities.length > 0 && (
+    <section class="section" aria-labelledby="act-h">
+      <div class="wrap">
+        <h2 class="h2" id="act-h">Current activities</h2>
+        <ul class="dashes mt-6">{activities.map((a) => <li>{a.text}{a.location && ` — ${a.location}`}{a.partner && ` (with ${a.partner})`} <span class="small muted">· {a.period}</span></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {(figures.length > 0 || stories.length > 0) && (
+    <section class="section" aria-labelledby="stories-h">
+      <div class="wrap">
+        <h2 class="h2" id="stories-h">Impact</h2>
+        {figures.length > 0 && (
+          <dl class="grid-3 mt-6">{figures.map((x) => <div class="mm-card"><dt class="h2">{x.value}</dt><dd>{x.label}<br /><span class="small muted">{x.period} · Source: {x.source}</span></dd></div>)}</dl>
+        )}
+        {stories.length > 0 && (
+          <div class="grid-2 mt-6">{stories.map((s) => <article class="mm-card"><h3 class="h3">{s.title}</h3><p>{s.text}</p><p class="small muted">{s.period}</p></article>)}</div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="eng-h">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Get involved</p><h2 class="h2" id="eng-h">Ways to engage with the Foundation</h2>
+        <p class="lede">All engagement — partnerships, collaboration, volunteering and support — is arranged directly with Mel Milap Foundation through its official website.</p>
+      </div>
+      <div class="grid-4">
+        {waysToEngage.map((w, i) => (
+          <div class="mm-card reveal" style={`--i:${i}`}>
+            <h3 class="h3">{w.title}</h3>
+            <p class="muted small">{w.text}</p>
+            <ExtLink class="link mm-link" href={engageHref[w.id]} dest="foundation">Continue on the Foundation’s website</ExtLink>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {docs.length > 0 && (
+    <section class="section mm-paper" aria-labelledby="disc-h">
+      <div class="wrap">
+        <h2 class="h2" id="disc-h">Disclosures and reports</h2>
+        <ul class="dashes mt-6">{docs.map((d) => <li><a class="link" href={d.href}>{d.label}</a></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section--tight">
+    <div class="wrap">
+      <div class="notice">
+        <p><strong>Looking for professional NPO or CSR advisory?</strong> Governance, grant proposals, CSR programme management and reporting are commercial services from Smarkitals Strategist LLP — separate from the Foundation.
+        <a class="link" href="/capabilities/npo-services-management/">NPO Services & Management <Arrow /></a> · <a class="link" href="/solutions/csr-programme-management/">CSR Programme Management <Arrow /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mm-close">
+    <div class="wrap mm-close__inner">
+      <div class="stack">
+        <MmfLogo variant="horizontal-reverse" height={88} alt="" />
+        <h2 class="h2">See the Foundation’s current work.</h2>
+        <p class="lede">Programmes, stories and the official ways to volunteer, partner or give are on Mel Milap Foundation’s own website.</p>
+      </div>
+      <div class="btn-row">
+        <ExtLink href={foundationLinks.home} class="btn btn--light" dest="foundation">Visit Mel Milap Foundation</ExtLink>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .theme-foundation { --accent: var(--mmf-magenta); }
+  .mm-hero { background: linear-gradient(180deg, var(--mmf-cream), var(--ivory)); padding-block: var(--space-6) var(--space-8); overflow: hidden; border-top: 4px solid var(--mmf-amber); }
+  .mm-hero .eyebrow, .theme-foundation .eyebrow { color: var(--mmf-magenta); }
+  .theme-foundation .eyebrow::before { background: var(--mmf-amber); }
+  .mm-hero .h1 { color: var(--mmf-indigo); }
+  .mm-hero__grid { display: grid; gap: var(--space-7); align-items: center; }
+  @media (min-width: 960px) { .mm-hero__grid { grid-template-columns: 1.2fr 1fr; } }
+  .mm-hero__art { max-width: 420px; width: 100%; margin-inline: auto; padding: var(--space-5); background: #fff; border-radius: var(--radius-lg); box-shadow: 0 24px 60px rgba(30, 42, 120, 0.12); }
+  .mm-hero__art img { width: 100%; height: auto; }
+  @media (prefers-reduced-motion: no-preference) { .mm-hero__art { animation: mm-float 900ms var(--ease-out) both; } }
+  @keyframes mm-float { from { opacity: 0; transform: translateY(16px); } }
+  .mm-paper { background: #fffcf7; }
+  .theme-foundation .h2 { color: var(--mmf-indigo); }
+  .mm-card { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-6); border-radius: var(--radius-lg); background: #fffcf7; border: 1px solid rgba(30, 42, 120, 0.14); border-top: 3px solid var(--mmf-amber); }
+  .mm-link { color: var(--mmf-magenta); margin-top: auto; }
+  .mm-progs { display: grid; gap: var(--space-5); }
+  @media (min-width: 960px) { .mm-progs { grid-template-columns: repeat(3, 1fr); } }
+  .mm-prog { display: grid; gap: var(--space-5); align-content: start; padding: var(--space-6); border-radius: var(--radius-lg); background: var(--mmf-cream); border: 1px solid rgba(30, 42, 120, 0.1); }
+  .mm-prog__icon { width: 52px; height: 52px; color: var(--mmf-indigo); }
+  .mm-prog:nth-child(2) .mm-prog__icon { color: var(--mmf-magenta); }
+  .mm-label { font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; font-weight: 650; color: var(--mmf-magenta); }
+  .mm-close { background: var(--mmf-indigo); color: #fff; padding-block: var(--space-8); }
+  .mm-close .h2 { color: #fff; }
+  .mm-close .lede { color: #c9ccE6; }
+  .mm-close__inner { display: grid; gap: var(--space-6); }
+  @media (min-width: 900px) { .mm-close__inner { grid-template-columns: 1.6fr 1fr; align-items: end; } .mm-close .btn-row { justify-content: flex-end; } }
+</style>

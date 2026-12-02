@@ -1,0 +1,88 @@
+---
+import Logo from './Logo.astro';
+import MmfLogo from './MmfLogo.astro';
+import ExtLink from './ExtLink.astro';
+import { entities, site, contacts } from '../content/site';
+import { publishedSolutions } from '../content/solutions';
+import { publishedIndustries } from '../content/industries';
+import { policies } from '../content/policies';
+import { leadershipLive } from '../content/leadership';
+const year = new Date().getFullYear();
+const s = entities.strategist, t = entities.technologies, f = entities.foundation;
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <div class="stack">
+        <a href="/" class="footer__brand" aria-label="Smarkitals Group home">
+          <Logo name="group" reverse height={46} alt="" />
+        </a>
+        <p style="max-width:40ch">Business advisory, operations and technology under one group — and a social impact initiative in Mel Milap Foundation.</p>
+        {contacts.group.email && <p><a href={`mailto:${contacts.group.email}`}>{contacts.group.email}</a></p>}
+        {contacts.group.phone && <p><a href={`tel:${contacts.group.phone.replace(/\s/g, '')}`}>{contacts.group.phone}</a></p>}
+        <a href="/contact/" class="btn btn--light" style="margin-top:var(--space-5)">Discuss your requirements</a>
+      </div>
+      <div class="footer__cols">
+        <div>
+          <h2>Group</h2>
+          <ul>
+            <li><a href="/about/">About</a></li>
+            {leadershipLive && <li><a href="/leadership/">Leadership</a></li>}
+            <li><a href="/companies/">Our companies</a></li>
+            <li><a href="/capabilities/">Capabilities</a></li>
+            <li><a href="/insights/">Insights</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Solutions</h2>
+          <ul>{publishedSolutions.slice(0, 6).map((x) => <li><a href={`/solutions/${x.slug}/`}>{x.title}</a></li>)}<li><a href="/solutions/">All solutions</a></li></ul>
+        </div>
+        <div>
+          <h2>Industries</h2>
+          <ul>{publishedIndustries.map((x) => <li><a href={`/industries/${x.slug}/`}>{x.title}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2>Profiles</h2>
+          <ul>
+            <li><a href={s.profilePath}>{s.shortName}</a></li>
+            <li><a href={t.profilePath}>{t.shortName}</a></li>
+            <li><a href={f.profilePath}>{f.shortName}</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__entities" aria-label="Dedicated websites">
+      <div class="footer__entity">
+        <Logo name="strategist" reverse height={30} alt="" class="footer__logo" />
+        <strong>{s.legalName}</strong>
+        <span>Business advisory, consulting and managed services</span>
+        <span>Website: <ExtLink class="ext" href={s.website} dest="strategist">{s.websiteLabel}</ExtLink></span>
+      </div>
+      <div class="footer__entity">
+        <Logo name="technologies" reverse height={30} alt="" class="footer__logo" />
+        <strong>{t.legalName}</strong>
+        <span>Software products, technology consulting and delivery</span>
+        <span>Website: <ExtLink class="ext" href={t.website} dest="technologies">{t.websiteLabel}</ExtLink></span>
+      </div>
+      <div class="footer__entity">
+        <MmfLogo variant="icon-round" height={34} alt="" class="footer__logo" />
+        <strong>{f.legalName}</strong>
+        <span>Social impact initiative of Smarkitals Group; a separately governed nonprofit</span>
+        <span>Official website: <ExtLink class="ext" href={f.website} dest="foundation">{f.websiteLabel}</ExtLink></span>
+      </div>
+    </div>
+
+    <div class="footer__legal">
+      <p>{site.disclosure}</p>
+      <div class="footer__legal-row">
+        <p>© {year} Smarkitals Group. Content on this site is provided for general information.</p>
+        <ul>
+          {policies.filter((p) => p.status === 'published').map((p) => <li><a href={`/${p.slug}/`}>{p.title}</a></li>)}
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>

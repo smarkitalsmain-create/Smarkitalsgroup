@@ -1,0 +1,8 @@
+---
+import { entities } from '../content/site';
+import type { EntityId } from '../content/types';
+interface Props { entity: EntityId; label?: 'short' | 'legal'; prefix?: string }
+const { entity, label = 'short', prefix } = Astro.props;
+const e = entities[entity];
+---
+<span class={`tag tag--${entity}`}>{prefix ? `${prefix} ` : ''}{label === 'legal' ? e.legalName : e.shortName}</span>

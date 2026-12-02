@@ -1,0 +1,78 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Arrow from '../../components/Arrow.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getCapability } from '../../content/capabilities';
+import { getSolution } from '../../content/solutions';
+import { absUrl } from '../../lib/seo';
+import { entities } from '../../content/site';
+
+export async function getStaticPaths() {
+  const all = await getCollection('insights', (a) => a.data.status === 'published');
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry, all } }));
+}
+const { entry, all } = Astro.props as { entry: CollectionEntry<'insights'>; all: CollectionEntry<'insights'>[] };
+const { Content } = await render(entry);
+const d = entry.data;
+const path = `/insights/${entry.id}/`;
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Insights', href: '/insights/' }, { name: d.title, href: path }];
+const fmt = (x: Date) => x.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+const caps = d.capabilities.map(getCapability).filter(Boolean);
+const sols = d.solutions.map(getSolution).filter(Boolean);
+const more = all.filter((a) => a.id !== entry.id).slice(0, 3);
+const ld = [{
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.published.toISOString(),
+  dateModified: (d.updated ?? d.published).toISOString(),
+  author: { '@type': 'Organization', name: d.author },
+  publisher: { '@id': entities.group.schemaId },
+  mainEntityOfPage: absUrl(path),
+  image: absUrl(d.ogImage ?? '/og/default.png'),
+}];
+---
+<BaseLayout title={`${d.title} | Smarkitals Insights`} description={d.description} breadcrumbs={crumbs} jsonLd={ld} ogType="article" ogImage={d.ogImage}>
+  <article>
+    <header class="art-head">
+      <div class="wrap-narrow stack-lg">
+        <Breadcrumbs items={crumbs} />
+        <p class="eyebrow">{d.type}</p>
+        <h1 class="h1">{d.title}</h1>
+        <p class="lede">{d.description}</p>
+        <p class="small muted">{d.author} · <time datetime={d.published.toISOString().slice(0, 10)}>{fmt(d.published)}</time>{d.updated && <> · Updated <time datetime={d.updated.toISOString().slice(0, 10)}>{fmt(d.updated)}</time></>}</p>
+      </div>
+    </header>
+    <div class="section section--paper">
+      <div class="wrap-narrow">
+        <div class="prose"><Content /></div>
+        {(caps.length > 0 || sols.length > 0) && (
+          <aside class="panel panel--soft mt-7 stack" aria-label="Related services">
+            <p class="h4">Related services</p>
+            <ul class="dashes">
+              {sols.map((s) => <li><a class="link" href={`/solutions/${s!.slug}/`}>{s!.title}</a> <span class="small muted">— solution</span></li>)}
+              {caps.map((c) => <li><a class="link" href={`/capabilities/${c!.slug}/`}>{c!.title}</a> <span class="small muted">— capability</span></li>)}
+            </ul>
+          </aside>
+        )}
+        <p class="small muted mt-6">This guide is general information, not professional advice for your specific situation.</p>
+      </div>
+    </div>
+  </article>
+  {more.length > 0 && (
+    <section class="section" aria-labelledby="more-h">
+      <div class="wrap">
+        <div class="section-head section-head--row"><h2 class="h2" id="more-h">More insights</h2><a class="link" href="/insights/">All insights <Arrow /></a></div>
+        <div class="grid-3">{more.map((a, i) => <ArticleCard entry={a} i={i} />)}</div>
+      </div>
+    </section>
+  )}
+  <InquiryCTA interest={d.solutions[0] ?? d.capabilities[0]} />
+</BaseLayout>
+<style>
+  .art-head { padding-block: var(--space-6) var(--space-7); }
+</style>

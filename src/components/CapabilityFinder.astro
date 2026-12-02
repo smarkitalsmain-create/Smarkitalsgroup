@@ -1,0 +1,162 @@
+---
+/**
+ * "What are you working on?" — progressive enhancement:
+ * - Without JS every goal panel is rendered in full, one after another (crawlable, usable).
+ * - With JS the goals become a single-select group (radio semantics, arrow-key navigation)
+ *   and only the active panel is shown, with a smooth transition and a polite live region.
+ */
+import Arrow from './Arrow.astro';
+import ExtLink from './ExtLink.astro';
+import { finderGoals } from '../content/finder';
+import { getCapability } from '../content/capabilities';
+import { entities } from '../content/site';
+---
+<div class="finder" data-finder>
+  <div class="finder__choices" role="radiogroup" aria-labelledby="finder-h" data-choices hidden>
+    {finderGoals.map((g, i) => (
+      <button type="button" class="finder__choice" role="radio" aria-checked={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-goal={g.id} aria-controls={`goal-${g.id}`}>
+        <span class="finder__dot" aria-hidden="true"></span>{g.label}
+      </button>
+    ))}
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-status></p>
+  <div class="finder__panels" data-panels>
+    {finderGoals.map((g, i) => {
+      const lead = entities[g.lead];
+      return (
+        <section class={`finder__panel t-${g.lead}`} id={`goal-${g.id}`} data-panel={g.id} aria-labelledby={`goal-${g.id}-h`} data-active={i === 0 ? '' : undefined}>
+          <div class="finder__main">
+            <h3 class="h2" id={`goal-${g.id}-h`}>{g.label}</h3>
+            <p class="lede">{g.explanation}</p>
+            <div class="finder__lead">
+              <span class="small muted">Lead entity</span>
+              <span class={`tag tag--${g.lead}`}>{lead.legalName}</span>
+              <span class="small muted">{g.leadNote}</span>
+            </div>
+            <div class="btn-row">
+              <a class="btn btn--teal" href={g.next.href} data-finder-next={g.id}>{g.next.label} <Arrow /></a>
+              {g.secondary && <a class="link" href={g.secondary.href}>{g.secondary.label} <Arrow /></a>}
+            </div>
+          </div>
+          <div class="finder__side">
+            <p class="small finder__side-h">Recommended capabilities</p>
+            <ul class="finder__caps">
+              {g.capabilities.map((slug) => {
+                const c = getCapability(slug)!;
+                return (
+                  <li>
+                    <a href={`/capabilities/${c.slug}/`}>
+                      <span class="finder__cap-n" aria-hidden="true">{String(c.number).padStart(2, '0')}</span>
+                      <span><strong>{c.title}</strong><span class="small muted">{c.summary}</span></span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            {g.foundation && (
+              <div class="notice notice--foundation">
+                <p class="small"><strong>Partnering rather than hiring?</strong> {g.foundation.text}</p>
+                <div class="btn-row small">
+                  <a class="link" style="color:var(--mmf-magenta)" href={g.foundation.href}>{g.foundation.label} <Arrow /></a>
+                  <ExtLink class="link" href={g.foundation.externalHref} dest="foundation">{g.foundation.externalLabel}</ExtLink>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .finder { display: grid; gap: var(--space-6); }
+  .finder > *, .finder__panels > *, .finder__panel > * { min-width: 0; }
+  .finder__choices { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .finder__choices[hidden] { display: none; }
+  .finder__choice {
+    display: inline-flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0.7rem 1.1rem; border-radius: 999px;
+    border: 1.5px solid var(--line-strong); background: var(--paper); cursor: pointer; font-weight: 550; font-size: 0.96rem; text-align: left;
+    transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2), color var(--dur-2), transform var(--dur-1);
+  }
+  .finder__choice:hover { border-color: var(--ink); }
+  .finder__choice:active { transform: scale(0.98); }
+  .finder__choice[aria-checked='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .finder__dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; transition: background-color var(--dur-2); flex: none; }
+  .finder__choice[aria-checked='true'] .finder__dot { background: var(--brand-yellow); border-color: var(--brand-yellow); }
+
+  .finder__panels { display: grid; gap: var(--space-6); }
+  .finder__panel {
+    display: grid; gap: var(--space-6); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--paper); border: 1px solid var(--line);
+  }
+  @media (min-width: 960px) { .finder__panel { grid-template-columns: 1.15fr 1fr; padding: var(--space-7); gap: var(--space-7); } }
+  .finder__main { display: grid; gap: var(--space-5); align-content: start; }
+  .finder__lead { display: grid; gap: 0.4rem; justify-items: start; padding: var(--space-4) 0; border-block: 1px solid var(--line); }
+  .finder__side { display: grid; gap: var(--space-4); align-content: start; }
+  .finder__side-h { text-transform: uppercase; letter-spacing: 0.09em; font-weight: 650; color: var(--slate); }
+  .finder__caps { list-style: none; display: grid; gap: var(--space-2); }
+  .finder__caps a { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); padding: var(--space-4); border-radius: var(--radius); background: var(--ivory); text-decoration: none; transition: background-color var(--dur-2), transform var(--dur-2) var(--ease-out); }
+  .finder__caps a:hover { background: var(--ivory-2); transform: translateX(3px); }
+  .finder__caps strong { display: block; font-weight: 600; }
+  .finder__caps .small { display: block; line-height: 1.5; margin-top: 0.15rem; }
+  .finder__cap-n { font-family: var(--font-serif); font-size: 1.4rem; color: var(--accent); line-height: 1; }
+
+  /* Enhanced mode: one panel at a time, stacked in one grid cell so height animates naturally */
+  .finder.is-enhanced .finder__panels { grid-template-areas: 'p'; }
+  .finder.is-enhanced .finder__panel { grid-area: p; }
+  .finder.is-enhanced .finder__panel:not([data-active]) { visibility: hidden; opacity: 0; transform: translateY(10px); pointer-events: none; }
+  .finder.is-enhanced .finder__panel[data-active] { opacity: 1; transform: none; transition: opacity 360ms var(--ease-out), transform 420ms var(--ease-out); }
+  .finder.is-enhanced .finder__panel[data-active] .finder__caps li { animation: cap-in 420ms var(--ease-out) both; }
+  .finder.is-enhanced .finder__panel[data-active] .finder__caps li:nth-child(2) { animation-delay: 60ms; }
+  .finder.is-enhanced .finder__panel[data-active] .finder__caps li:nth-child(3) { animation-delay: 120ms; }
+  @keyframes cap-in { from { opacity: 0; transform: translateX(-8px); } }
+</style>
+
+<script>
+  import { track } from '../lib/analytics';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-finder]')) {
+    const group = root.querySelector<HTMLElement>('[data-choices]')!;
+    const radios = Array.from(group.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    group.hidden = false;
+    root.classList.add('is-enhanced');
+
+    const select = (idx: number, focus = false, user = true) => {
+      radios.forEach((r, i) => {
+        const on = i === idx;
+        r.setAttribute('aria-checked', String(on));
+        r.tabIndex = on ? 0 : -1;
+      });
+      const id = radios[idx].dataset.goal;
+      panels.forEach((p) => {
+        const on = p.dataset.panel === id;
+        if (on) p.setAttribute('data-active', ''); else p.removeAttribute('data-active');
+        p.toggleAttribute('inert', !on);
+        p.setAttribute('aria-hidden', String(!on));
+      });
+      const status = root.querySelector<HTMLElement>("[data-status]");
+      const panel = panels.find((p) => p.dataset.panel === id);
+      if (status && user) status.textContent = `Showing recommendations for: ${radios[idx].textContent?.trim()}. Lead entity: ${panel?.querySelector(".tag")?.textContent ?? ""}.`;
+      if (focus) radios[idx].focus();
+      if (user) track('Capability finder', { goal: id || '' });
+    };
+    select(0, false, false);
+
+    radios.forEach((r, i) => {
+      r.addEventListener('click', () => select(i));
+      r.addEventListener('keydown', (e) => {
+        const n = radios.length;
+        let next = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % n;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + n) % n;
+        if (e.key === 'Home') next = 0;
+        if (e.key === 'End') next = n - 1;
+        if (next >= 0) { e.preventDefault(); select(next, true); }
+      });
+    });
+    root.querySelectorAll<HTMLAnchorElement>('[data-finder-next]').forEach((a) =>
+      a.addEventListener('click', () => track('Capability finder next step', { goal: a.dataset.finderNext || '' })),
+    );
+  }
+</script>

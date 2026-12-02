@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Arrow from '../../components/Arrow.astro';
+import InquiryCTA from '../../components/InquiryCTA.astro';
+import { publishedIndustries } from '../../content/industries';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Industries', href: '/industries/' }];
+---
+<BaseLayout
+  title="Industries We Serve | Manufacturing, D2C, Services, SaaS & More | Smarkitals"
+  description="How Smarkitals Group helps manufacturers and distributors, D2C brands, professional services firms, startups, family businesses, nonprofits and CSR teams."
+  breadcrumbs={crumbs}
+>
+  <PageHero crumbs={crumbs} eyebrow="Industries"
+    title="Different sectors, different operating problems."
+    lede="A distributor’s cash is trapped in stock and credit; a D2C brand’s profit leaks through shipping and returns; a family business slows when roles overlap. We connect each sector’s real problems to the capabilities that fix them." />
+  <section class="section section--paper">
+    <div class="wrap grid-2">
+      {publishedIndustries.map((ind, i) => (
+        <article class="card card--link reveal" style={`--i:${i % 2}`}>
+          <p class="card__kicker">{String(i + 1).padStart(2, '0')}</p>
+          <h2 class="h2"><a class="card__cover" href={`/industries/${ind.slug}/`}>{ind.title}</a></h2>
+          <p class="muted">{ind.summary}</p>
+          <p class="small"><strong>Common problem:</strong> {ind.homeProblem}</p>
+          <div class="card__foot"><span class="link" aria-hidden="true">Explore {ind.title} <Arrow /></span></div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <InquiryCTA />
+</BaseLayout>

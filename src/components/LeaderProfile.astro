@@ -1,0 +1,181 @@
+---
+/**
+ * One leadership profile.
+ *  variant "featured"  – two-column editorial layout (portrait/monogram + text)
+ *  variant "emeritus"  – distinct Founder Emeritus composition
+ *  variant "card"      – standard profile in an entity section
+ *  variant "reference" – compact pointer to a profile shown elsewhere (one record, many roles)
+ * `entity` picks which role is shown first (the relevant role for that page/section).
+ */
+import Arrow from './Arrow.astro';
+import ExtLink from './ExtLink.astro';
+import type { EntityId } from '../content/types';
+import { entities } from '../content/site';
+import { type Leader, visibleRoles, roleFor, visibleLinks, portraitFor, isDraft, initials, leaderHref, leaderHasPage } from '../content/leadership';
+
+interface Props { leader: Leader; variant?: 'featured' | 'emeritus' | 'card' | 'reference'; entity?: EntityId; headingLevel?: 'h2' | 'h3'; i?: number }
+const { leader: l, variant = 'card', entity, headingLevel = 'h3', i = 0 } = Astro.props;
+const H = headingLevel;
+const roles = visibleRoles(l);
+const primary = (entity && roleFor(l, entity)) || roles[0];
+const ordered = primary ? [primary, ...roles.filter((r) => r !== primary)] : roles;
+const shownRoles = variant === 'reference' ? (primary ? [primary] : []) : ordered;
+// Organisation labels for every entity this person holds a visible role in.
+const tagShort: Record<EntityId, string> = { group: 'Smarkitals Group', strategist: 'Strategist', technologies: 'Technologies', foundation: 'Mel Milap Foundation' };
+const orgTags = [...new Set(ordered.map((r) => r.entity))];
+const portrait = portraitFor(l);
+const links = visibleLinks(l);
+const draft = isDraft(l.status);
+const accent = primary ? primary.entity : 'group';
+---
+<article id={variant === 'reference' ? undefined : l.id} class={`leader leader--${variant} ${portrait ? 'has-photo' : ''} t-${accent} reveal`} style={`--i:${i}`} aria-labelledby={`${l.id}-${variant}-name`}>
+  {variant === 'reference' && portrait && (
+    <picture class="leader__avatar">
+      {portrait.webp && <source srcset={portrait.webp} type="image/webp" />}
+      <img src={portrait.src} width="64" height="80" alt="" loading="lazy" decoding="async" />
+    </picture>
+  )}
+  {variant !== 'reference' && (
+    <div class="leader__media">
+      {portrait ? (
+        <picture>
+          {portrait.webp && <source srcset={portrait.webp} type="image/webp" />}
+          <img src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.alt} loading={variant === 'featured' ? 'eager' : 'lazy'} fetchpriority={variant === 'featured' ? 'high' : undefined} decoding="async" />
+        </picture>
+      ) : (
+        <div class="leader__monogram" aria-hidden="true"><span>{initials(l.name)}</span></div>
+      )}
+    </div>
+  )}
+  <div class="leader__body">
+    {variant === 'emeritus' && <p class="eyebrow">Founder Emeritus</p>}
+    {draft && <p class="leader__draft"><span>Draft</span> Awaiting approval — not shown on the live site</p>}
+    {variant !== 'reference' && orgTags.length > 0 && (
+      <p class="leader__orgs">{orgTags.map((e) => <span class={`tag ${e === 'group' ? '' : `tag--${e}`}`}>{tagShort[e]}</span>)}</p>
+    )}
+    <H class="leader__name" id={`${l.id}-${variant}-name`}>
+      {variant === 'reference' ? <a href={leaderHref(l)}>{l.name}</a> : l.name}
+    </H>
+    {shownRoles.length > 0 && (
+      <ul class="leader__titles">
+        {shownRoles.map((r) => <li>{r.title || entities[r.entity].legalName}{isDraft(r.status) && <span class="leader__pill">draft title</span>}</li>)}
+      </ul>
+    )}
+    {variant !== 'reference' && <p class="leader__bio">{l.shortBio}</p>}
+
+    {variant !== 'reference' && l.responsibilities.length > 0 && (
+      <div class="leader__resp">
+        <p class="leader__label">Responsible for</p>
+        <ul class="dashes small">{l.responsibilities.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    )}
+
+    {variant !== 'reference' && l.extendedBio && l.extendedBio.length > 0 && !leaderHasPage(l) && (
+      <details class="leader__more">
+        <summary>Read full bio <span class="leader__chev" aria-hidden="true"></span></summary>
+        <div class="leader__more-body">{l.extendedBio.map((p) => <p>{p}</p>)}</div>
+      </details>
+    )}
+
+    {variant !== 'reference' && (
+      <div class="leader__foot">
+        {orgTags.filter((e) => e !== 'group').map((e) => <a class="link small" href={entities[e].profilePath}>{entities[e].shortName} <Arrow /></a>)}
+        {leaderHasPage(l) && <a class="link small" href={leaderHref(l)}>Full profile <Arrow /></a>}
+        {links.map((k) => <ExtLink class="link small" href={k.href} dest={`leader-${k.label.toLowerCase()}`}>{k.label}</ExtLink>)}
+      </div>
+    )}
+    {variant === 'reference' && <a class="link small" href={leaderHref(l)} aria-label={`Read ${l.name}’s profile`}>Read profile <Arrow /></a>}
+  </div>
+</article>
+
+<style>
+  .leader { position: relative; display: grid; gap: var(--space-5); }
+  .leader__body { display: grid; gap: var(--space-3); align-content: start; }
+  .leader__name { font-family: var(--font-serif); font-weight: 400; font-size: var(--step-2); line-height: 1.1; color: var(--ink); }
+  .leader__name a { text-decoration: none; }
+  .leader__name a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .leader__orgs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .leader--emeritus .leader__orgs .tag { background: rgba(247, 243, 236, 0.12); color: #f7f3ec; }
+  .leader__titles { list-style: none; display: grid; gap: 0.15rem; font-weight: 600; font-size: 0.98rem; color: var(--accent, var(--ink-2)); }
+  .leader__bio { color: var(--slate); }
+  .leader__label { font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; font-weight: 650; color: var(--slate); margin-bottom: 0.35rem; }
+  .leader__foot { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-2); }
+  .leader__draft { display: inline-flex; gap: 0.5rem; align-items: center; font-size: 0.8rem; color: #8a5a22; }
+  .leader__draft span, .leader__pill { background: #fbe9c8; color: #6b4310; border-radius: 999px; padding: 0.1rem 0.55rem; font-weight: 650; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .leader__pill { margin-left: 0.5rem; vertical-align: 0.1em; }
+
+  /* Portrait / monogram: consistent 4:5 ratio */
+  .leader__media img, .leader__monogram { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-lg); }
+  .leader__monogram { display: grid; place-items: center; background: linear-gradient(160deg, var(--accent-soft, var(--ivory-2)), var(--paper)); border: 1px solid var(--line); }
+  .leader__monogram span { font-family: var(--font-serif); font-size: clamp(3rem, 2rem + 4vw, 5.5rem); color: var(--accent, var(--ink)); letter-spacing: 0.02em; }
+
+  /* Expandable bio */
+  .leader__more summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--teal); list-style: none; }
+  .leader__more summary::-webkit-details-marker { display: none; }
+  .leader__chev { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform var(--dur-2) var(--ease-out); }
+  .leader__more[open] .leader__chev { transform: rotate(-135deg) translateY(-2px); }
+  .leader__more-body { display: grid; gap: var(--space-3); color: var(--ink-2); max-width: 66ch; }
+  .leader__more[open] .leader__more-body { animation: lb-in var(--dur-2) var(--ease-out); }
+  @keyframes lb-in { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* Featured: two-column editorial */
+  .leader--featured { padding: var(--space-6); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .leader--featured .leader__media { max-width: 360px; }
+  .leader--featured .leader__name { font-size: var(--step-4); }
+  .leader--featured .leader__titles { font-size: var(--step-1); gap: 0.25rem; }
+  .leader--featured .leader__bio { font-size: var(--step-1); line-height: 1.55; max-width: 60ch; }
+  @media (min-width: 860px) {
+    .leader--featured { grid-template-columns: minmax(240px, 0.8fr) 1.6fr; gap: var(--space-8); padding: var(--space-7); align-items: center; }
+    .leader--featured .leader__media { max-width: none; }
+  }
+
+  /* Founder Emeritus: distinct, ink composition with a yellow rule */
+  .leader--emeritus { padding: var(--space-6); background: var(--ink); color: var(--ivory); border-radius: var(--radius-lg); overflow: hidden; }
+  .leader--emeritus::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--brand-yellow); }
+  .leader--emeritus .eyebrow { color: #f4d35e; }
+  .leader--emeritus .leader__name { color: var(--ivory); font-size: var(--step-3); }
+  .leader--emeritus .leader__titles { color: #8fd3cb; }
+  .leader--emeritus .leader__bio, .leader--emeritus .leader__more-body, .leader--emeritus .dashes { color: #d3dae2; }
+  .leader--emeritus .leader__label { color: #9fb0bf; }
+  .leader--emeritus .leader__draft { color: #f4d35e; }
+  .leader--emeritus .leader__more summary, .leader--emeritus .link { color: #8fd3cb; }
+  .leader--emeritus .leader__media { max-width: 220px; }
+  .leader--emeritus .leader__monogram { background: linear-gradient(160deg, #0d4566, var(--ink)); border-color: rgba(247, 243, 236, 0.15); }
+  .leader--emeritus .leader__monogram span { color: var(--brand-yellow); }
+  @media (min-width: 860px) { .leader--emeritus { grid-template-columns: 1.7fr minmax(180px, 0.5fr); padding: var(--space-7); } .leader--emeritus .leader__media { order: 2; max-width: none; } }
+
+  /* Mobile: keep the name and titles near the top of the screen */
+  @media (max-width: 859px) { .leader--featured .leader__media, .leader--emeritus .leader__media { max-width: 120px; } .leader--featured .leader__monogram span, .leader--emeritus .leader__monogram span { font-size: 2.4rem; } }
+
+  /* Standard card */
+  .leader--card { padding: var(--space-5); background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--accent, var(--ink)); border-radius: var(--radius-lg); grid-template-columns: 96px 1fr; align-items: start; }
+  .leader--card .leader__media { width: 96px; }
+  @media (max-width: 560px) { .leader--card { grid-template-columns: 1fr; gap: var(--space-4); } .leader--card .leader__media { width: 64px; } .leader--card .leader__monogram span { font-size: 1.3rem; } }
+  .leader--card .leader__monogram span { font-size: 1.8rem; }
+
+
+  /* Cards with an approved portrait: photo on top, full width */
+  .leader--card.has-photo { grid-template-columns: 1fr; align-content: start; padding: var(--space-4) var(--space-4) var(--space-5); }
+  .leader--card.has-photo .leader__media { width: 100%; }
+  .leader--card.has-photo .leader__media img { border-radius: calc(var(--radius-lg) - 6px); }
+  .leader--card.has-photo .leader__body { padding-inline: var(--space-2); }
+  .leader__media img { object-position: 50% 20%; background: var(--ivory-2); }
+  /* Reference cards: small portrait beside the name */
+  .leader--reference.has-photo { grid-template-columns: 64px 1fr; align-items: center; gap: var(--space-4); }
+  .leader__avatar img { width: 64px; height: 80px; object-fit: cover; object-position: 50% 20%; border-radius: 12px; }
+  /* Featured on phones: show the portrait at a useful size */
+  @media (max-width: 859px) { .leader--featured.has-photo .leader__media { max-width: 260px; } }
+
+  /* Reference */
+  .leader--reference { padding: var(--space-5); background: var(--ivory); border-radius: var(--radius); border-left: 4px solid var(--accent, var(--ink)); }
+  .leader--reference .leader__name { font-size: var(--step-1); }
+
+  /* Names, titles and bios never wait for an animation; only the portrait and a short text lift animate. */
+  :global(.js) .leader.reveal { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .leader.reveal .leader__body > * { transform: translateY(8px); }
+    :global(.js) .leader.reveal.is-in .leader__body > * { transform: none; transition: transform 600ms var(--ease-out); }
+    :global(.js) .leader.reveal .leader__media { clip-path: inset(0 0 100% 0); }
+    :global(.js) .leader.reveal.is-in .leader__media { clip-path: inset(0 0 0 0); transition: clip-path 800ms var(--ease-out) 120ms; }
+  }
+</style>

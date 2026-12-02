@@ -1,0 +1,17 @@
+---
+import Arrow from './Arrow.astro';
+import EntityTag from './EntityTag.astro';
+import type { Capability } from '../content/types';
+interface Props { cap: Capability; showEntity?: boolean; compact?: boolean; i?: number }
+const { cap, showEntity = false, compact = false, i = 0 } = Astro.props;
+---
+<article class={`card card--link reveal t-${cap.entity}`} style={`--i:${i}`}>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem">
+    <span class="card__num" aria-hidden="true">{String(cap.number).padStart(2, '0')}</span>
+    {showEntity && <EntityTag entity={cap.entity} />}
+  </div>
+  <h3 class="h3"><a class="card__cover" href={`/capabilities/${cap.slug}/`}>{cap.title}</a></h3>
+  <p class="muted">{cap.summary}</p>
+  {!compact && <ul class="dashes small">{cap.highlights.map((h) => <li>{h}</li>)}</ul>}
+  <div class="card__foot"><span class="link" aria-hidden="true">Explore <Arrow /></span></div>
+</article>
